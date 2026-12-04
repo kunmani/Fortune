@@ -1,25 +1,30 @@
+import "pretendard/dist/web/variable/pretendardvariable.css";
 import "./style.css";
+import { backdrop, mini, onScroll } from "./backdrop";
+import { icon } from "./icons";
 import { renderCalendar } from "./screens/calendar";
 import { profileForm } from "./screens/profile";
 import { renderReading } from "./screens/reading";
 import { applyAppearance, renderSettings } from "./screens/settings";
-import { renderTarot } from "./screens/tarot";
+import { renderFun } from "./screens/fun";
+import { landing } from "./screens/landing";
 import { renderToday } from "./screens/today";
-import { activeProfile, localDate, state } from "./store";
+import { activeProfile, localDate, save, state } from "./store";
 import { button, h, stopSpeaking } from "./ui";
 
 const ROUTES = {
-  today: { icon: "☀️", label: "오늘", title: "오늘의 운세", render: renderToday },
-  reading: { icon: "📖", label: "운세", title: "운세 풀이", render: renderReading },
-  calendar: { icon: "📅", label: "좋은 날", title: "좋은 날·기념일", render: renderCalendar },
-  tarot: { icon: "🔮", label: "타로", title: "타로", render: renderTarot },
-  settings: { icon: "⚙️", label: "설정", title: "설정", render: renderSettings },
+  today: { icon: "today" as const, label: "오늘", title: "오늘의 운세", render: renderToday },
+  reading: { icon: "reading" as const, label: "운세", title: "운세 풀이", render: renderReading },
+  calendar: { icon: "calendar" as const, label: "좋은 날", title: "좋은 날·기념일", render: renderCalendar },
+  fun: { icon: "tarot" as const, label: "재미", title: "타로·궁합·띠", render: renderFun },
+  settings: { icon: "settings" as const, label: "설정", title: "설정", render: renderSettings },
 };
 type Route = keyof typeof ROUTES;
 
 const app = document.getElementById("app")!;
 const tabs = document.getElementById("tabs")!;
 let turn = 0;
+let started = false;
 let shownDate = localDate();
 
 const route = (): Route => {
@@ -31,6 +36,26 @@ async function show(): Promise<void> {
   const mine = ++turn;
   stopSpeaking();
   shownDate = localDate();
+  applyAppearance();
+  app.dataset.route = "";
+  backdrop();
+  mini.replaceChildren();
+  mini.classList.remove("show");
+
+  // 시작 화면은 처음이거나, 켜 둔 설정에서 그날 처음 열 때만 보여준다.
+  if (!started && (!activeProfile() || (state.showStart && state.startSeen !== shownDate))) {
+    tabs.hidden = true;
+    app.replaceChildren(landing(() => {
+      started = true;
+      state.startSeen = localDate();
+      save();
+      void show();
+    }));
+    onScroll();
+    return;
+  }
+
+  started = true;
 
   if (!activeProfile()) {
     tabs.hidden = true;
@@ -45,16 +70,18 @@ async function show(): Promise<void> {
   const heading = h("h1", {}, title);
   tabs.hidden = false;
   tabs.replaceChildren(...(Object.keys(ROUTES) as Route[]).map((k) => {
-    const a = h("a", { href: `#${k}` }, h("span", { ariaHidden: "true" }, ROUTES[k].icon), ROUTES[k].label);
+    const a = h("a", { href: `#${k}` }, icon(ROUTES[k].icon), ROUTES[k].label);
     if (k === key) a.setAttribute("aria-current", "page");
     return a;
   }));
-  app.replaceChildren(heading, h("p", { class: "loading" }, "잠시만 기다려 주세요…"));
+  app.replaceChildren(heading, h("div", { class: "loading", role: "status" }, h("span", { class: "spinner" }), "잠시만 기다려 주세요…"));
   try {
     const nodes = await render();
     if (mine !== turn) return;
+    app.dataset.route = key;
     app.replaceChildren(heading, ...nodes);
     scrollTo(0, 0);
+    onScroll();
   } catch (error) {
     if (mine !== turn) return;
     app.replaceChildren(heading, h("p", { class: "error" }, (error as Error).message), button("다시 해 보기", () => void show(), "btn big"));
@@ -63,6 +90,7 @@ async function show(): Promise<void> {
 
 applyAppearance();
 addEventListener("hashchange", () => void show());
+addEventListener("redraw", () => void show());
 // 지운 사람이 마지막이었으면 hash가 같아도 첫 화면으로 간다.
 addEventListener("profiles-empty", () => void show());
 // 켜 둔 채 날짜가 바뀌면 새 날의 운세로 다시 그린다.

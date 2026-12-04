@@ -1,11 +1,13 @@
 import json
 import sys
 import unittest
+from datetime import date, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "py"))
 
 import bridge  # noqa: E402
+import extras  # noqa: E402
 
 
 def call(name, **payload):
@@ -13,6 +15,24 @@ def call(name, **payload):
 
 
 class BridgeTest(unittest.TestCase):
+    def test_area_gods_match_engine_and_flow_does_not_repeat(self):
+        r = call("chart", year=1960, month=5, day=5, hour=8, minute=0, gender="남")["data"]
+        master = r["pillars"]["day"]["hangul"][0]
+        today = date.fromisoformat(r["today_un"]["date"])
+        gods = extras.area_gods(master, extras.ganji_of(today))
+        for area in r["today_un"]["areas"]:
+            if area["key"] in gods:
+                self.assertEqual(area["shipsin"], gods[area["key"]], area["key"])
+        for master in extras.STEMS:
+            seen = {}
+            for n in range(400):
+                day = today + timedelta(days=n)
+                today_gods = extras.area_gods(master, extras.ganji_of(day))
+                for a, turn in extras.turns(master, day).items():
+                    key = (a, today_gods[a], turn % 4)
+                    self.assertGreaterEqual(n - seen.get(key, -99), 14, key)
+                    seen[key] = n
+
     def test_chart_lunar_birth(self):
         r = call("chart", year=1948, month=3, day=15, hour=8, minute=0, gender="여", city="부산", calendar="lunar")
         self.assertTrue(r["ok"])
@@ -37,6 +57,29 @@ class BridgeTest(unittest.TestCase):
         rows = call("anniversaries", items=items, today="2026-12-04")["data"]
         self.assertEqual([(r["title"], r["next"]) for r in rows], [("성탄절", "2026-12-25"), ("설날", "2027-02-07")])
         self.assertEqual(rows[0]["dday"], 21)
+
+    def test_match_is_symmetric_and_bounded(self):
+        a = dict(year=1948, month=3, day=15, hour=8, minute=0, gender="여", city="부산")
+        b = dict(year=1945, month=11, day=2, hour=None, minute=0, gender="남", city="서울")
+        one, two = call("match", a=a, b=b)["data"], call("match", a=b, b=a)["data"]
+        self.assertEqual(one["score"], two["score"])
+        self.assertTrue(45 <= one["score"] <= 95)
+        self.assertTrue(one["reasons"])
+        self.assertEqual(one["sections"], two["sections"])
+        self.assertEqual([s["title"] for s in one["sections"]], ["성격", "대화", "돈", "주의할 점"])
+
+    def test_zodiac_and_samjae(self):
+        # 1960년 6월생은 쥐띠(신자진) — 삼재는 인·묘·진년
+        birth = dict(year=1960, month=6, day=1, hour=None, minute=0, gender="남", city="서울")
+        r = call("zodiac", birth=birth, year=2022)["data"]
+        self.assertEqual((r["animal"], r["samjae"]), ("쥐", "들삼재"))
+        r = call("zodiac", birth=birth, year=2027)["data"]
+        self.assertEqual((r["samjae"], r["next_samjae"]), (None, 2034))
+
+    def test_seasons(self):
+        rows = call("seasons", today="2026-12-04")["data"]
+        self.assertEqual((rows[0]["name"], rows[0]["date"]), ("대설", "2026-12-07"))
+        self.assertEqual((rows[1]["name"], rows[1]["date"]), ("설날", "2027-02-07"))
 
 
 if __name__ == "__main__":

@@ -1,5 +1,6 @@
 import { chartFor, type DayRow } from "../chart";
 import { call } from "../engine";
+import { purposeFacts } from "../facts";
 import { activeProfile, localDate, newId, save, state, type Anniversary } from "../store";
 import { button, card, choices, field, h, select, toast } from "../ui";
 
@@ -13,6 +14,9 @@ const PURPOSES: [string, string][] = [
 let purpose = "all";
 let cursor: Date | null = null;
 let picked = "";
+/** 견줘 볼 날짜 후보 (최대 3개) */
+let candidates: DayRow[] = [];
+let owner = "";
 
 const isGood = (grade: string) => grade === "good" || grade === "great";
 
@@ -23,6 +27,7 @@ function marked(day: DayRow, lunar: LunarRow): boolean {
 }
 
 async function monthCard(): Promise<HTMLElement> {
+  if (owner !== activeProfile()!.id) [owner, candidates] = [activeProfile()!.id, []];
   cursor ??= new Date(new Date().getFullYear(), new Date().getMonth(), 1);
   const year = cursor.getFullYear();
   const month = cursor.getMonth() + 1;
@@ -34,6 +39,20 @@ async function monthCard(): Promise<HTMLElement> {
   const today = localDate();
   if (!days.some((d) => d.date === picked)) picked = days.some((d) => d.date === today) ? today : days[0].date;
 
+  const compare = h("div", {});
+  const showCompare = () => {
+    const rows = candidates.map((d) => ({ d, r: d.purposes?.[purpose] ?? d }));
+    const best = Math.max(...rows.map((x) => x.r.score));
+    compare.replaceChildren(...(rows.length ? [
+      h("h3", {}, "날짜 견주기"),
+      h("ul", { class: "days" }, ...rows.map(({ d, r }) =>
+        h("li", {},
+          h("strong", {}, `${Number(d.date.slice(5, 7))}월 ${Number(d.date.slice(8))}일 (${d.weekday})`),
+          h("span", { class: "dday" }, `${r.score}점`),
+          h("p", {}, `${r.tone_emoji} ${r.tone_label}${rows.length > 1 && r.score === best ? " · 후보 중 가장 좋아요" : ""}`),
+          button("빼기", () => { candidates = candidates.filter((x) => x.date !== d.date); showCompare(); }, "btn link")))),
+    ] : []));
+  };
   const detail = h("div", { class: "day-detail" });
   detail.setAttribute("aria-live", "polite");
   const showDetail = () => {
@@ -45,7 +64,14 @@ async function monthCard(): Promise<HTMLElement> {
     detail.replaceChildren(
       h("h3", {}, `${month}월 ${i + 1}일 (${d.weekday}) · 음력 ${l.lunar_month}월 ${l.lunar_day}일`),
       h("p", {}, `${rating.tone_emoji} ${rating.tone_label} (${rating.score}점)${l.sonless ? " · 🏠 손 없는 날" : ""}`),
-      h("p", {}, d.summary));
+      h("p", {}, d.summary),
+      purposeFacts(d),
+      button("비교에 담기", () => {
+        if (candidates.some((x) => x.date === d.date)) return toast("이미 담은 날짜예요.");
+        if (candidates.length >= 3) return toast("세 날짜까지 견줄 수 있어요.");
+        candidates.push(d);
+        showCompare();
+      }, "btn secondary"));
   };
 
   const grid = h("div", { class: "grid" }, ...["일", "월", "화", "수", "목", "금", "토"].map((w) => h("span", { class: "week" }, w)));
@@ -64,6 +90,7 @@ async function monthCard(): Promise<HTMLElement> {
     grid.append(cell);
   });
   showDetail();
+  showCompare();
 
   const redraw = async () => {
     try {
@@ -79,6 +106,7 @@ async function monthCard(): Promise<HTMLElement> {
     void redraw();
   };
   const section: HTMLElement = card("좋은 날 고르기",
+
     choices("목적", PURPOSES, purpose, (v) => {
       purpose = v;
       void redraw();
@@ -91,7 +119,8 @@ async function monthCard(): Promise<HTMLElement> {
     h("p", { class: "note" }, purpose === "sonless"
       ? "◎ 손 없는 날: 음력 끝자리가 9·0인 날 (이사·집수리에 많이 고릅니다)"
       : "◎ 표시가 추천하는 날입니다. 날짜를 누르면 설명이 나옵니다."),
-    detail);
+    detail,
+    compare);
   return section;
 }
 
@@ -113,7 +142,7 @@ async function familyCard(open = false): Promise<HTMLElement> {
       void redraw();
     }, "btn link")));
 
-  const section: HTMLElement = card("🎂 가족 생신·제사",
+  const section: HTMLElement = card("가족 생신·제사",
     list.length ? h("ul", { class: "days" }, ...list) : h("p", {}, "음력 날짜를 한 번 넣어 두면 해마다 양력 날짜를 알려드립니다."),
     h("details", { open },
       h("summary", {}, "＋ 날짜 추가"),

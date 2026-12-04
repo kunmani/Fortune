@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 from datetime import date, timedelta
 
+import extras
+
 from fortune_core.saju_birth import solar_from_lunar
 from fortune_core.saju_engine import compute_saju
 from fortune_core.saju_payload import _bundled
@@ -12,7 +14,9 @@ from fortune_core.tarot_engine import draw_cards
 
 
 def _chart(p: dict) -> dict:
-    return compute_saju(**p)
+    chart = compute_saju(**p)
+    chart["turns"] = extras.turns(chart["pillars"]["day"]["hangul"][0], date.today())
+    return chart
 
 
 def _tarot(p: dict) -> dict:
@@ -73,7 +77,8 @@ def _anniversaries(p: dict) -> list[dict]:
     return sorted(rows, key=lambda r: r["dday"])
 
 
-_HANDLERS = {"chart": _chart, "tarot": _tarot, "month": _month, "anniversaries": _anniversaries}
+_HANDLERS = {"chart": _chart, "tarot": _tarot, "month": _month, "anniversaries": _anniversaries,
+    "match": lambda p: extras.match(p["a"], p["b"]), "zodiac": extras.zodiac, "seasons": extras.seasons}
 
 
 def call(name: str, payload: str) -> str:

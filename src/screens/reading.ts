@@ -1,7 +1,10 @@
-import { chartFor, shortSummary, type Chart, type Period } from "../chart";
-import { activeProfile, type Profile } from "../store";
+import { chartFor, type Chart, type Period } from "../chart";
+import { activeProfile, localDate, type Profile } from "../store";
+import { fact, monthDay } from "../facts";
 import { card, choices, h, shareButton, speakButton, stopSpeaking } from "../ui";
-import { areaCards, readingText, scoreHero } from "./today";
+import { barChart } from "../graphics";
+import { sajuView } from "./saju";
+import { advice, areaCards, readingText, scoreHero, whyScore } from "./today";
 
 type Tab = "week" | "month" | "year" | "life" | "saju";
 let tab: Tab = "week";
@@ -13,6 +16,7 @@ function periodView(title: string, period: Period, extra: HTMLElement[] = []): H
     scoreHero(title, score, level),
     h("div", { class: "actions" }, speakButton(text), shareButton(text)),
     ...extra,
+    whyScore(period.advanced.factors, score),
     ...areaCards(period.areas),
   ];
 }
@@ -32,7 +36,11 @@ function body(profile: Profile, c: Chart): HTMLElement[] {
     const months = (list: number[]) => list.map((m) => `${m}월`).join(", ") || "없음";
     const { year, highlights } = c.year_un;
     return periodView(`${who}의 ${year}년`, c.year_un, [
-      card("📅 올해의 달",
+      card("올해 열두 달",
+        barChart(c.year_un.months.map((m) => ({
+          label: String(m.month), value: m.score, current: m.month === new Date().getMonth() + 1 && year === new Date().getFullYear(),
+          text: `${m.month}월 ${m.score}점 ${m.level}`,
+        }))),
         h("p", {}, `힘이 실리는 달: ${months(highlights.best_months)}`),
         h("p", {}, `조심할 달: ${months(highlights.caution_months)}`)),
     ]);
@@ -43,27 +51,33 @@ function body(profile: Profile, c: Chart): HTMLElement[] {
       card("타고난 성향", h("p", {}, c.life_un.intro)),
       h("div", { class: "actions" }, speakButton(text), shareButton(text)),
       ...areaCards(c.life_un.areas),
-      card("🌱 10년마다 바뀌는 흐름", ...c.life_un.daewoon_story.map((s) =>
+      card("10년마다 바뀌는 흐름", ...c.life_un.daewoon_story.map((s) =>
         h("details", {},
           h("summary", {}, `${s.age_label}부터`),
-          h("p", {}, shortSummary(s.summary)),
-          h("p", { class: "advice" }, `👉 ${s.advice}`)))),
+          h("p", {}, s.summary),
+          advice(s.advice)))),
     ];
   }
-  const pillars = ([["hour", "시"], ["day", "일"], ["month", "월"], ["year", "연"]] as const).map(([key, label]) => {
-    const p = c.pillars[key];
-    return h("div", { class: "pillar" },
-      h("span", {}, `${label}주`),
-      h("strong", {}, p ? p.hanja : "—"),
-      h("span", {}, p ? p.hangul : "모름"));
-  });
-  return [
-    card("내 사주 네 기둥",
-      h("div", { class: "pillars" }, ...pillars),
-      h("p", { class: "note" }, `양력 ${c.input.solar.slice(0, 10)} · 음력 ${c.input.lunar}`)),
-    card("나는 어떤 사람", h("p", {}, c.readings.ilgan)),
-    card("다섯 기운의 균형", ...c.ohaeng_balance.tips.map((t) => h("p", {}, t))),
-  ];
+  return sajuView(c);
+}
+
+/** 맨 위: 이번 달 날마다의 점수와 가장 좋은 날·쉬어 갈 날 */
+async function monthFlow(profile: Profile): Promise<HTMLElement> {
+  const now = new Date();
+  const month = now.getMonth() + 1;
+  const days = (await chartFor(profile, now.getFullYear(), month)).month_calendar.days;
+  const sorted = [...days].sort((a, b) => b.score - a.score);
+  const spark = h("div", { class: "spark" }, ...days.map((d) => {
+    const bar = h("i", { class: d.date === localDate() ? "today" : "", title: `${monthDay(d.date)} ${d.score}점` });
+    bar.style.height = `${d.score}%`;
+    return bar;
+  }));
+  spark.setAttribute("role", "img");
+  spark.setAttribute("aria-label", `${month}월 날마다의 점수 흐름`);
+  const [best, rest] = [sorted[0], sorted[sorted.length - 1]];
+  return card(`${month}월 점수 흐름`, spark, h("div", { class: "facts" },
+    fact("가장 좋은 날", monthDay(best.date), `${best.score}점`),
+    fact("쉬어 갈 날", monthDay(rest.date), `${rest.score}점`)));
 }
 
 export async function renderReading(): Promise<HTMLElement[]> {
@@ -77,5 +91,5 @@ export async function renderReading(): Promise<HTMLElement[]> {
     stopSpeaking();
     draw();
   });
-  return [picker, content];
+  return [await monthFlow(profile), picker, content];
 }

@@ -1,4 +1,6 @@
 /** 화면 조각 — 사용자 입력은 항상 글자(textContent)로만 넣는다. */
+import { withIcon } from "./icons";
+import { share } from "./share";
 import { state } from "./store";
 
 type Child = Node | string | null | undefined | false;
@@ -69,7 +71,7 @@ export const stopSpeaking = (): void => window.speechSynthesis?.cancel();
 /** 「읽어 주기」 — 휴대폰의 음성 합성을 쓴다. 다시 누르면 멈춘다. */
 export function speakButton(text: () => string): HTMLElement | null {
   if (!("speechSynthesis" in window)) return null;
-  return button("🔊 읽어 주기", () => {
+  return withIcon(button("읽어 주기", () => {
     if (speechSynthesis.speaking) return stopSpeaking();
     // 긴 글은 중간에 끊기는 휴대폰이 있어 문장 단위로 나눠 읽는다.
     for (const sentence of text().split(/(?<=[.!?])\s+|\n+/).filter(Boolean)) {
@@ -78,19 +80,9 @@ export function speakButton(text: () => string): HTMLElement | null {
       u.rate = state.speechRate;
       speechSynthesis.speak(u);
     }
-  }, "btn secondary");
+  }, "btn secondary"), "speak");
 }
 
 export function shareButton(text: () => string): HTMLElement {
-  return button("💌 가족에게 보내기", async () => {
-    try {
-      if (navigator.share) await navigator.share({ text: text() });
-      else {
-        await navigator.clipboard.writeText(text());
-        toast("복사했습니다. 문자나 카카오톡에 붙여 넣으세요.");
-      }
-    } catch (error) {
-      if ((error as Error).name !== "AbortError") toast("보내지 못했습니다.");
-    }
-  }, "btn secondary");
+  return withIcon(button("가족에게 보내기", () => void share(text()), "btn secondary"), "share");
 }

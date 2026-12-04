@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "prepare-assets": "node scripts/prepare.mjs",
+    "scenery": "node scripts/make-scenery.mjs",
     "dev": "npm run prepare-assets && vite --host",
     "build": "npm run prepare-assets && tsc && vite build && node scripts/make-sw.mjs",
     "preview": "vite preview --host",
@@ -12,6 +13,8 @@
     "e2e": "node tests/e2e.mjs"
   },
   "dependencies": {
+    "lucide": "^1.87.0",
+    "pretendard": "^1.3.9",
     "pyodide": "^314.0.8"
   },
   "devDependencies": {

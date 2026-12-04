@@ -8,7 +8,7 @@ for (const f of ["pyodide.asm.mjs", "pyodide.asm.js", "pyodide.asm.wasm", "pytho
   if (existsSync(src)) copyFileSync(src, join("public/pyodide", f));
 }
 
-const files = { "bridge.py": readFileSync("py/bridge.py", "utf8") };
+const files = Object.fromEntries(["bridge.py", "extras.py"].map((f) => [f, readFileSync(join("py", f), "utf8")]));
 for (const f of readdirSync("py/fortune_core")) {
   if (f.endsWith(".py")) files[`fortune_core/${f}`] = readFileSync(join("py/fortune_core", f), "utf8");
 }

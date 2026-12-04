@@ -15,16 +15,29 @@ export type Profile = {
 };
 
 export type Anniversary = { id: string; title: string; month: number; day: number; calendar: "solar" | "lunar" };
-export type TarotCard = { name: string; keyword: string; orientation: string; summary: string; advice: string };
+export type TarotCard = { position: string; id: number; name: string; keyword: string; orientation: string; summary: string; advice: string };
+
+export type Mood = "good" | "soso" | "hard";
+export type DiaryEntry = { mood: Mood; memo: string; score: number };
+export type Diary = Record<string, Record<string, DiaryEntry>>; // 사람 id → 날짜 → 기록
 
 export type State = {
   profiles: Profile[];
   activeId: string | null;
   anniversaries: Anniversary[];
   textSize: "normal" | "large" | "xlarge";
-  theme: "light" | "dark" | "contrast";
+  theme: "auto" | "light" | "dark" | "contrast";
   speechRate: number;
-  tarot: { date: string; cards: TarotCard[] } | null;
+  /** 오늘 화면: 간단히 / 자세히 */
+  view: "simple" | "detail";
+  /** 배경 움직임 */
+  motion: boolean;
+  /** 시작 화면: 마지막으로 지나간 날짜와 보기 여부 */
+  startSeen: string;
+  showStart: boolean;
+  /** 오늘 뽑은 타로: "장수:주제" → 카드 */
+  draws: { date: string; byKey: Record<string, TarotCard[]> };
+  diary: Diary;
 };
 
 const KEY = "fortune.state.v1";
@@ -33,9 +46,14 @@ const DEFAULTS: State = {
   activeId: null,
   anniversaries: [],
   textSize: "large",
-  theme: "light",
+  theme: "auto",
   speechRate: 0.85,
-  tarot: null,
+  view: "simple",
+  motion: true,
+  startSeen: "",
+  showStart: true,
+  draws: { date: "", byKey: {} },
+  diary: {},
 };
 
 function load(): State {
