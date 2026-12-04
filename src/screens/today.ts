@@ -6,6 +6,7 @@ import { weatherOf } from "../scenery";
 import { scoreRing } from "../graphics";
 import { icon, withIcon, type IconName } from "../icons";
 import { sendCard } from "../card-image";
+import { BAND_COLOR, ringPaint, swatch } from "../paint";
 import { call } from "../engine";
 import { kakaoShare } from "../kakao";
 import { share } from "../share";
@@ -54,8 +55,7 @@ function glance(areas: Area[], scores: { key: string; score: number }[]): HTMLEl
   const tiles = homeAreas(areas).map((a) => {
     const score = scores.find((s) => s.key === a.key)?.score ?? 0;
     const tile = button("", () => scrollToCard(state.view === "detail" ? `.card.area-${a.key}` : ".card.brief"), `tile area-${a.key} ${band(score)}`);
-    const ring = h("span", { class: "tile-ring" }, h("b", {}, String(score)));
-    ring.style.setProperty("--v", String(score));
+    const ring = h("span", { class: "tile-ring" }, ringPaint(score, BAND_COLOR[band(score)], 0.12), h("b", {}, String(score)));
     tile.append(ring, h("strong", {}, a.label), h("small", {}, softLevel(score)));
     return tile;
   });
@@ -108,6 +108,7 @@ function weekCard(days: DayRow[], i: number): HTMLElement {
     const k = first + n;
     const meter = h("span", { class: "meter" }, h("i", {}));
     (meter.firstChild as HTMLElement).style.width = `${d.score}%`;
+    meter.firstChild!.appendChild(swatch(BAND_COLOR[band(d.score)]));
     const label = k === i - 1 ? "어제" : k === i ? "오늘" : k === i + 1 ? "내일" : d.weekday;
     return h("li", { class: `${band(d.score)}${k === i ? " today" : ""}` },
       h("span", {}, label), h("span", {}, skyIcon(d.score)), meter, h("span", { class: "points" }, String(d.score)));

@@ -3,6 +3,7 @@ import { activeProfile, localDate, type Profile } from "../store";
 import { band, fact, monthDay } from "../facts";
 import { button, card, h, segmented, shareButton, speakButton, stopSpeaking } from "../ui";
 import { barChart, chartNote } from "../graphics";
+import { BAND_COLOR, swatch } from "../paint";
 import { homeReading, softLevel } from "../text";
 import { sajuView } from "./saju";
 import { advice, areaCards, readingText, scoreHero, skyIcon, whyScore } from "./today";
@@ -31,6 +32,7 @@ function weekView(c: Chart): HTMLElement[] {
   const columns = h("div", { class: "cols" }, ...days.map((d) => {
     const bar = h("u", { class: band(d.score) });
     bar.style.height = `${(d.score * 0.06).toFixed(2)}rem`;
+    bar.append(swatch(BAND_COLOR[band(d.score)]));
     return h("span", {}, h("em", {}, String(d.score)), bar, h("i", {}, d.weekday));
   }));
   columns.setAttribute("aria-hidden", "true");
@@ -95,6 +97,7 @@ async function monthFlow(profile: Profile): Promise<HTMLElement> {
     const bar = h("i", { class: `${band(d.score)}${d.date === localDate() ? " today" : ""}`, title: `${monthDay(d.date)} ${d.score}점` });
     // 비율(%) 높이를 못 잡는 휴대폰이 있어 길이를 직접 준다.
     bar.style.height = `${(d.score * 0.06).toFixed(2)}rem`;
+    bar.append(swatch(BAND_COLOR[band(d.score)]));
     return bar;
   }));
   spark.setAttribute("role", "img");
@@ -115,7 +118,7 @@ async function monthFlow(profile: Profile): Promise<HTMLElement> {
   const steps = h("div", { class: "month-nav" }, button("◀ 전날", () => pick(at - 1), "btn secondary"), button("다음 날 ▶", () => pick(at + 1), "btn secondary"));
   const [best, rest] = [sorted[0], sorted[sorted.length - 1]];
   const axis = h("div", { class: "spark-axis" }, h("span", {}, "1일"), h("span", {}, "15일"), h("span", {}, `${days.length}일`));
-  const key = h("p", { class: "spark-key" }, "막대 색은 점수, 보라색 테두리는 오늘이에요.");
+  const key = h("p", { class: "spark-key" }, "막대 색은 점수, 흰 테두리는 오늘이에요.");
   return card(`${month}월 점수 흐름`, spark, axis, key, note.box, steps, h("div", { class: "facts" },
     fact("가장 좋은 날", monthDay(best.date), `${best.score}점`),
     fact("쉬어 갈 날", monthDay(rest.date), `${rest.score}점`)));

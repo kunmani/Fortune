@@ -1,10 +1,13 @@
 /** 점수 고리·막대 그래프. 값은 색만이 아니라 글자로도 보여준다. */
 import { band } from "./facts";
+import { BAND_COLOR, ringPaint, swatch } from "./paint";
 import { h } from "./ui";
 
+const TINT: Record<string, string> = { wood: "#4fe39a", fire: "#ff7b66", earth: "#ffc94d", metal: "#e3e8f7", water: "#55b7ff" };
+
 export function scoreRing(score: number): HTMLElement {
-  const ring = h("div", { class: `ring ${band(score)}` }, h("strong", {}, String(score)), h("span", {}, "점"));
-  ring.style.setProperty("--score", String(score));
+  const ring = h("div", { class: `ring ${band(score)}` },
+    ringPaint(score, BAND_COLOR[band(score)], 0.13, "#17233f"), h("strong", {}, String(score)), h("span", {}, "점"));
   return ring;
 }
 
@@ -21,6 +24,7 @@ export function barChart(items: { label: string; value: number; current: boolean
   const list = h("ol", { class: "bars" }, ...items.map((item) => {
     const bar = h("i", { class: band(item.value) });
     bar.style.height = `${item.value}%`;
+    bar.append(swatch(BAND_COLOR[band(item.value)]));
     const pick: HTMLButtonElement = h("button", { type: "button", onclick: () => {
       for (const other of picks) other.setAttribute("aria-pressed", String(other === pick));
       note.show(item.text, ...item.detail);
@@ -40,6 +44,7 @@ export function elementBars(items: { element: string; count: number }[]): HTMLEl
   return h("ul", { class: "elements" }, ...items.map((i) => {
     const bar = h("i", {});
     bar.style.width = `${(i.count / total) * 100}%`;
+    bar.append(swatch(TINT[keys[i.element]] ?? "#a8d8ff"));
     return h("li", { class: keys[i.element] ?? "" }, h("span", {}, i.element), h("span", { class: "track" }, bar), h("b", {}, `${i.count}개`));
   }));
 }

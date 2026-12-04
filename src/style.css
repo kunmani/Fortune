@@ -38,14 +38,9 @@ p { margin: 0.35rem 0; }
 .hero p { margin: 0; }
 .hero-title { font-weight: 700; opacity: 0.92; }
 .hero-level { font-size: 1.9rem; font-weight: 800; letter-spacing: -0.03em; color: var(--gold); }
-.ring {
-  width: 8.2rem; aspect-ratio: 1; margin: 0.7rem auto 0.3rem; border-radius: 50%;
-  display: flex; align-items: center; justify-content: center; gap: 0.1rem;
-  background:
-    radial-gradient(closest-side, #17233f 74%, transparent 75%),
-    conic-gradient(var(--c) calc(var(--score) * 1%), rgb(255 255 255 / 0.3) 0);
-  box-shadow: 0 0 22px color-mix(in srgb, var(--c) 45%, transparent); forced-color-adjust: none;
-}
+.ring { position: relative; width: 8.2rem; aspect-ratio: 1; margin: 0.7rem auto 0.3rem; display: flex; align-items: center; justify-content: center; gap: 0.1rem; }
+.ring > :not(canvas) { position: relative; }
+.ring > canvas, .tile-ring > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ring strong { font-size: 2.7rem; font-weight: 800; letter-spacing: -0.04em; }
 .ring span { align-self: center; margin-top: 0.8rem; font-weight: 700; }
 
@@ -94,14 +89,14 @@ summary { cursor: pointer; font-weight: 700; padding-top: 0.5rem; }
 .bars small { white-space: nowrap; letter-spacing: -0.05em; font-size: min(0.85rem, 3.6vw); font-weight: 700; }
 .bars .track { display: flex; align-items: flex-end; height: 6rem; width: min(1.5rem, 80%); background: #ffffff30; border-radius: 99px; overflow: hidden; }
 .bars i { width: 100%; border-radius: 99px; background: var(--c); }
-.bars .current .track { outline: 2px solid #c9a8ff; }
+.bars .current .track { outline: 2px solid #fff; }
 .bars .current small { background: var(--sel); color: var(--sel-text); text-shadow: none; border-radius: 99px; padding: 0; min-width: 100%; }
 .elements { list-style: none; padding: 0; margin: 0.4rem 0 0.8rem; }
 .elements li { --tint: var(--brand); display: grid; grid-template-columns: 1.8rem 1fr 2.6rem; align-items: center; gap: 0.5rem; font-weight: 700; }
 .elements .track { height: 1rem; background: #ffffff30; border-radius: 99px; overflow: hidden; }
 .elements i { display: block; height: 100%; background: var(--tint); border-radius: 99px; }
-.elements .wood { --tint: #4fe39a; } .elements .fire { --tint: #ff7b66; } .elements .earth { --tint: #f5cd62; }
-.elements .metal { --tint: #aab6d8; } .elements .water { --tint: #55b7ff; }
+.elements .wood { --tint: #4fe39a; } .elements .fire { --tint: #ff7b66; } .elements .earth { --tint: #ffc94d; }
+.elements .metal { --tint: #e3e8f7; } .elements .water { --tint: #55b7ff; }
 
 .days { list-style: none; margin: 0; padding: 0; }
 .days li, .person { border-top: 1px solid var(--line); padding: 0.75rem 0; }
@@ -118,7 +113,7 @@ summary { cursor: pointer; font-weight: 700; padding-top: 0.5rem; }
 .cell small { color: var(--good); font-weight: 800; }
 .cell.good { background: var(--good-bg); border-color: #5fe3a1; font-weight: 800; }
 .cell.good small { color: #fff; }
-.cell.today { border: 2px dashed #c9a8ff; }
+.cell.today { border: 2px dashed var(--brand); }
 .cell[aria-current] { outline: 3px solid var(--brand); }
 .day-detail { background: var(--soft); border-radius: 1rem; padding: 0.85rem; }
 
@@ -207,8 +202,7 @@ summary { cursor: pointer; font-weight: 700; padding-top: 0.5rem; }
 
 .five { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 0.7rem 0.2rem; margin: -2.4rem 0 0.85rem; position: relative; }
 .tile { display: flex; flex-direction: column; align-items: center; gap: 0.15rem; min-width: 0; background: none; border: 0; padding: 0; cursor: pointer; }
-.tile-ring { position: relative; width: min(2.7rem, 14vw); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--c) calc(var(--v) * 1%), #ffffff4d 0); }
-.tile-ring::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: var(--card); }
+.tile-ring { position: relative; width: min(2.7rem, 14vw); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; }
 .tile-ring b { position: relative; font-size: min(1.05rem, 5vw); font-weight: 800; color: #fff; }
 .tile strong { font-size: min(0.9rem, 4vw); white-space: nowrap; }
 .tile small { font-size: min(0.75rem, 3.2vw); color: var(--c); font-weight: 800; white-space: nowrap; letter-spacing: -0.05em; }
@@ -289,7 +283,7 @@ details.card[open] > summary::after { content: "－" / ""; }
 [data-jump] { scroll-margin-top: 5.6rem; }
 
 /* 점수대 색 */
-.s5 { --c: #5fe3a1; } .s4 { --c: #69c3ff; } .s3 { --c: #f5cd62; } .s2 { --c: #ffa75c; } .s1 { --c: #ff8f9c; }
+.s5 { --c: #5fe3a1; } .s4 { --c: #69c3ff; } .s3 { --c: #ffd75e; } .s2 { --c: #ffa75c; } .s1 { --c: #ff8f9c; }
 .points, .fact em { font-style: normal; font-weight: 800; color: var(--c); }
 
 .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem; margin: 0.4rem 0; }
@@ -309,7 +303,7 @@ details.card[open] > summary::after { content: "－" / ""; }
 
 .spark { display: flex; align-items: flex-end; gap: 2px; height: 6rem; border-bottom: 1px solid var(--line); }
 .spark i { flex: 1; min-width: 0; background: var(--c); border-radius: 3px 3px 0 0; }
-.spark i.today { outline: 2px solid #c9a8ff; outline-offset: 0; }
+.spark i.today { outline: 2px solid #fff; outline-offset: 0; }
 .spark-axis { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--sub); margin-top: 0.2rem; }
 .spark-key { font-size: 0.75rem; color: var(--sub); margin: 0.2rem 0 0.6rem; }
 /* 고대비 모드에서도 막대 색이 지워지지 않게 한다. */
@@ -318,24 +312,11 @@ details.card[open] > summary::after { content: "－" / ""; }
 .actions.three { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 .actions.three .btn { flex-direction: column; gap: 0.1rem; padding: 0.3rem 0.1rem; font-size: min(0.82rem, 3.9vw); line-height: 1.3; }
 
-/* 로고: 금테 → 산 → 해 → 달 → 물결 → 반짝임. 약 1.6초 */
+/* 로고 (그림은 src/logo.ts가 캔버스에 그린다) */
 .logo { width: min(62vw, 31svh); }
-.logo svg { display: block; width: 100%; filter: drop-shadow(0 6px 18px #0008); }
-.logo.play .ring { animation: logo-draw 0.6s ease-out backwards; }
-.logo.play .peaks { animation: logo-rise 0.6s 0.3s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
-.logo.play :is(.sun, .moon, .glint) { transform-box: fill-box; transform-origin: center; animation: logo-light 0.4s 0.75s ease-out both; }
-.logo.play .moon { animation-delay: 0.95s; }
-/* 가운데 빛: 처음 한 번 켜진 뒤, 4.5초마다 한 번 부드럽게 반짝인다. */
-.logo.play .glint { animation: logo-twinkle 0.5s 1.15s ease-out both, logo-shine 4.5s 2s ease-in-out infinite; }
-.logo.play .waves { animation: logo-ripple 0.7s 0.8s ease-in-out both; }
-@keyframes logo-draw { from { stroke-dasharray: 0 1; } to { stroke-dasharray: 1 0; } }
-@keyframes logo-rise { from { transform: translateY(46px); opacity: 0; } }
-@keyframes logo-light { from { transform: scale(0.3); opacity: 0; } }
-@keyframes logo-twinkle { 0% { transform: scale(0) rotate(-45deg); opacity: 0; } 60% { transform: scale(1.5); opacity: 1; } }
-/* 별은 90도 돌면 처음 모양과 같아서 끊김 없이 되풀이된다. */
-@keyframes logo-shine { 0%, 70% { transform: none; } 85% { transform: scale(1.45) rotate(45deg); filter: brightness(1.15) drop-shadow(0 0 5px #ffe9a8); } 100% { transform: rotate(90deg); } }
-@keyframes logo-ripple { 0% { opacity: 0; transform: translateX(-2px); } 40% { opacity: 1; transform: translateX(2px); } 70% { transform: translateX(-1px); } }
-@media (prefers-reduced-motion: reduce) { .logo, .logo * { animation: none !important; } }
+.logo canvas { display: block; width: 100%; aspect-ratio: 1; }
+.logo.play canvas { animation: logo-light 0.8s ease-out both; }
+@keyframes logo-light { from { transform: scale(0.6); opacity: 0; } }
 
 /* 카카오톡 공유: 카카오의 노란색 */
 .kakao { align-self: stretch; width: 100%; margin-bottom: 0.85rem; text-align: center; }
@@ -425,10 +406,8 @@ button.switch[aria-checked="true"]::after { transform: translateX(1.3rem); }
 
 /*
  * 휴대폰이 색을 자동으로 어둡게 바꿔도(다크 모드를 켜지 않아도 그런 기종이 있다) 보이도록,
- * 색이 뜻을 가진 곳은 바탕색 대신 그라데이션 그림으로 칠하고, 선택은 흰 글씨를 쓴다.
+ * 그래프와 로고는 캔버스에 그리고(src/paint.ts), 선택한 버튼은 흰 글씨를 쓴다.
  */
-.spark i, .cols u, .meter i, .bars i { background-image: linear-gradient(var(--c), var(--c)); }
-.elements i { background-image: linear-gradient(var(--tint), var(--tint)); }
 .meter, .bars .track, .elements .track { background-image: linear-gradient(#ffffff30, #ffffff30); }
 .cell.good { background-image: linear-gradient(#1f9d63, #1f9d63); }
 .btn:not(.secondary, .ghost, .link, .gold, .kakao-btn, .newyear-link), .choice[aria-pressed="true"], .seg .choice[aria-pressed="true"], #mini button.on, .bars .current small {
@@ -438,3 +417,6 @@ button.switch { background-image: linear-gradient(#5a6484, #5a6484); }
 button.switch[aria-checked="true"] { background-image: linear-gradient(#2fae74, #2fae74); }
 button.switch::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Crect width='40' height='40' fill='%23fff'/%3E%3C/svg%3E"); }
 .choices[aria-label="재미 메뉴"] .choice[aria-pressed="true"] .icon { color: #fff; }
+/* 막대의 색은 안에 넣은 캔버스가 칠한다. */
+.spark i, .cols u, .meter i, .bars i, .elements i { position: relative; overflow: hidden; background: none; text-decoration: none; }
+.spark i > canvas, .cols u > canvas, .meter i > canvas, .bars i > canvas, .elements i > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
