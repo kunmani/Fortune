@@ -5,6 +5,20 @@ import type { Anniversary } from "./store";
 export type Occurrence = Anniversary & { next: string };
 
 const escape = (s: string) => s.replace(/[\;,]/g, "\\$&").replace(/\r?\n/g, "\\n");
+/** 한 줄은 75바이트까지: 넘으면 다음 줄을 빈칸으로 시작해 이어 쓴다. */
+const fold = (line: string): string => {
+  let out = "", size = 0;
+  for (const ch of line) {
+    const bytes = new TextEncoder().encode(ch).length;
+    if (size + bytes > 75) {
+      out += "\r\n ";
+      size = 1;
+    }
+    out += ch;
+    size += bytes;
+  }
+  return out;
+};
 const compact = (iso: string) => iso.replaceAll("-", "");
 const nextDay = (iso: string) => new Date(Date.parse(`${iso}T00:00:00Z`) + 86400000).toISOString().slice(0, 10);
 
@@ -28,7 +42,7 @@ export function toCalendar(rows: Occurrence[], now = new Date()): string {
       "END:VEVENT",
     ];
   });
-  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//harubit//KO", "CALSCALE:GREGORIAN", ...events, "END:VCALENDAR", ""].join("\r\n");
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//harubit//KO", "CALSCALE:GREGORIAN", ...events, "END:VCALENDAR", ""].map(fold).join("\r\n");
 }
 
 export const saveCalendar = (rows: Occurrence[]): void =>

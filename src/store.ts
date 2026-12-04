@@ -1,4 +1,6 @@
 /** 모든 정보는 이 휴대폰(localStorage)에만 저장한다. */
+import type { Scene } from "./scenes";
+
 export type Profile = {
   id: string;
   name: string;
@@ -28,8 +30,9 @@ export type State = {
   activeId: string | null;
   anniversaries: Anniversary[];
   textSize: "normal" | "large" | "xlarge";
-  theme: "auto" | "light" | "dark" | "contrast";
   speechRate: number;
+  /** 배경 화면 */
+  scene: Scene;
   /** 오늘 화면: 간단히 / 자세히 */
   view: "simple" | "detail";
   /** 배경 움직임 */
@@ -48,8 +51,8 @@ const DEFAULTS: State = {
   activeId: null,
   anniversaries: [],
   textSize: "large",
-  theme: "auto",
   speechRate: 0.85,
+  scene: "mountain",
   view: "simple",
   motion: true,
   startSeen: "",

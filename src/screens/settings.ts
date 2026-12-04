@@ -3,6 +3,7 @@ import { exportBackup, importBackup } from "../backup";
 import { withIcon } from "../icons";
 import { kakaoApp } from "../kakao";
 import { installBox } from "../install";
+import { SCENES, sceneOf } from "../scenes";
 import { shareApp, smsApp } from "../share";
 import { activeProfile, save, state } from "../store";
 import { button, card, choices, h, speakButton, toast } from "../ui";
@@ -10,8 +11,6 @@ import { profileForm } from "./profile";
 
 export function applyAppearance(): void {
   document.documentElement.dataset.size = state.textSize;
-  // 예전의 밝게·어둡게는 산과 호수 화면 하나로 합쳤다.
-  document.documentElement.dataset.theme = state.theme === "contrast" ? "contrast" : "glass";
 }
 
 /** 휴대폰을 바꿀 때를 위한 내보내기·가져오기. */
@@ -55,11 +54,10 @@ export async function renderSettings(): Promise<HTMLElement[]> {
           save();
           applyAppearance();
         }),
-        h("p", { class: "label" }, "화면 색"),
-        choices<typeof state.theme>("화면 색", [["auto", "산과 호수"], ["contrast", "또렷하게"]], state.theme === "contrast" ? "contrast" : "auto", (v) => {
-          state.theme = v;
+        h("p", { class: "label" }, "배경 화면"),
+        choices<typeof state.scene>("배경 화면", SCENES, sceneOf(state.scene), (v) => {
+          state.scene = v;
           save();
-          applyAppearance();
           backdrop();
         }),
         h("p", { class: "label" }, "배경 움직임"),

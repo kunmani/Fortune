@@ -8,12 +8,6 @@
 }
 :root[data-size="large"] { font-size: 20px; }
 :root[data-size="xlarge"] { font-size: 24px; }
-/* 또렷하게: 배경·그라데이션 없이 검정/흰색/노랑만 */
-:root[data-theme="contrast"] {
-  --bg: #000; --card: #000; --text: #fff; --sub: #fff; --line: #fff;
-  --brand: #ffe14d; --sel: #ffe14d; --sel-text: #000; --solid: #000; --soft: #1c1c1c; --gold: #ffe14d;
-  --good: #6dff9c; --neutral: #ffe14d; --caution: #ff9a85; --good-bg: #003d12; --hero: #000;
-}
 * { box-sizing: border-box; }
 html { background: var(--bg); }
 [hidden] { display: none !important; }
@@ -55,7 +49,6 @@ p { margin: 0.35rem 0; }
 .caution .ring { --ring: #ffa38c; }
 .ring strong { font-size: 2.7rem; font-weight: 800; letter-spacing: -0.04em; }
 .ring span { align-self: center; margin-top: 0.8rem; font-weight: 700; }
-:root[data-theme="contrast"] .ring { background: radial-gradient(closest-side, #000 80%, transparent 81%), conic-gradient(var(--ring) calc(var(--score) * 1%), #444 0); }
 
 .area h2 { display: flex; align-items: center; gap: 0.6rem; }
 .badge { --tint: var(--brand); display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 0.85rem; color: var(--tint); background: color-mix(in srgb, var(--tint) 14%, transparent); }
@@ -84,7 +77,6 @@ button { min-height: max(44px, 2.3rem); }
 .btn:disabled { opacity: 0.6; }
 .choice[aria-pressed="true"] { background: var(--sel); border-color: var(--sel); color: var(--sel-text); text-shadow: none; }
 .choice[aria-pressed="true"]::before { content: "✔" / ""; }
-:root[data-theme="contrast"] :is(.btn.secondary, .choice, select, input) { border: 2px solid var(--brand); }
 .choices, .actions { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0.3rem 0 0.85rem; }
 .choices > *, .actions > * { flex: 1 1 auto; }
 .choices[aria-label="목적"] { display: grid; grid-template-columns: 1fr 1fr; }
@@ -183,14 +175,12 @@ summary { cursor: pointer; font-weight: 700; padding-top: 0.5rem; }
 .landing .install-status { flex-basis: 100%; font-size: min(0.8rem, 3.8vw); color: #e9e4f7; margin: 0.6rem 0 0; }
 .landing .install-guide { flex-basis: 100%; }
 .landing .privacy { margin-top: auto; padding-top: min(0.8rem, 1.5svh); font-size: min(0.75rem, 3.4vw); color: #cfc8e2; display: flex; gap: 0.35rem; align-items: center; justify-content: center; }
-:root[data-theme="contrast"] .tile-picture { border: 2px solid #fff; }
 /* 신년 운세 버튼과 같은 모양 — 남색 바탕에 가는 금선. */
 .landing .btn.gold {
   letter-spacing: 0.22em; padding-left: calc(0.8rem + 0.22em); color: #f4e3b8;
   background: linear-gradient(180deg, #1b2b57e6, #0f1a39e6); border: 1px solid #d9c190;
   box-shadow: inset 0 0 0 3px #0f1a39, inset 0 0 0 4px #d9c19055, 0 10px 28px #0007;
 }
-:root[data-theme="contrast"] .landing .btn.gold { background: #000; border: 2px solid #fff; color: #fff; box-shadow: none; }
 .btn.ghost { background: #ffffff1f; border-color: #ffffff66; color: #fff; }
 .landing .install-status { font-size: min(0.75rem, 2.4svh, 3.8vw); color: #e9e4f7; margin: 0.3rem 0 0; }
 .landing .privacy { margin-top: auto; padding-top: min(0.8rem, 1.5svh); font-size: min(0.75rem, 3.4vw); color: #cfc8e2; display: flex; gap: 0.35rem; align-items: center; justify-content: center; }
@@ -198,7 +188,6 @@ summary { cursor: pointer; font-weight: 700; padding-top: 0.5rem; }
 @media (max-height: 600px) { .landing .logo { width: 22svh; } }
 /* 시작 화면의 금테와 맞춘 남색 바탕 + 가는 금선 */
 .btn.newyear-link { background: linear-gradient(180deg, #1b2b57e6, #0f1a39e6); border: 1px solid #d9c190; color: #f4e3b8; letter-spacing: 0.04em; margin: 0 0 0.85rem; box-shadow: inset 0 0 0 3px #0f1a39, inset 0 0 0 4px #d9c19055; }
-:root[data-theme="contrast"] .btn.newyear-link { background: #000; border: 2px solid #fff; color: #fff; box-shadow: none; }
 .send-ways .btn.big:first-child, .send-ways .kakao:first-child .btn.big { margin-top: 0; }
 .send-ways { scroll-margin: 7rem 0; }
 .send-ways .kakao { margin-bottom: 0; }
@@ -245,6 +234,8 @@ details.card[open] > summary::after { content: "－" / ""; }
 .scenery.morning { background: linear-gradient(#33518f, #f6c9bd 65%, #3a3a5c); }
 .scenery.evening { background: linear-gradient(#222a62, #f29a72 65%, #2c2440); }
 .scenery.night { background: linear-gradient(#030616, #283262 65%, #0b1128); }
+/* 눈 오는 낮 하늘은 밝아서, 위쪽 흰 글씨가 잘 읽히도록 살짝 어둡게 한다. */
+.scenery.day.snow::after { content: ""; position: absolute; inset: 0 0 55%; background: linear-gradient(#0a1c3c80, #0a1c3c59 55%, transparent); }
 .scenery > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 70%; }
 .sky { position: relative; isolation: isolate; display: flex; flex-direction: column; color: #fff; text-align: center; margin: 0 -0.85rem 0.85rem; padding: calc(env(safe-area-inset-top) + 0.9rem) 0.7rem 0.8rem; min-height: calc(100svh - 6.2rem); text-shadow: 0 1px 3px #0008, 0 0 16px #0007; }
 .sky p, .sky h2 { margin: 0; }
@@ -266,10 +257,6 @@ details.card[open] > summary::after { content: "－" / ""; }
 :root[data-size="xlarge"] .sky { min-height: 0; }
 :root[data-size="xlarge"] .sky-space { min-height: 5rem; }
 :root[data-size="xlarge"] .sky .big-score { font-size: 3.6rem; }
-:root[data-theme="contrast"] .scenery { background: #000; }
-:root[data-theme="contrast"] .sky { text-shadow: none; min-height: 0; }
-:root[data-theme="contrast"] .sky-space { min-height: 1rem; flex: none; }
-:root[data-theme="contrast"] .sky :is(.five, .glass) { background: #000; border: 2px solid #fff; }
 /* 키가 작은 휴대폰에서도 다섯 영역과 한마디가 하단 메뉴에 가리지 않게 */
 @media (max-height: 780px) {
   #bg .scenery > * { object-position: 50% 40%; }
@@ -290,9 +277,6 @@ details.card[open] > summary::after { content: "－" / ""; }
 #bg { position: fixed; inset: -14px; z-index: -2; }
 #veil { position: fixed; inset: 0; z-index: -1; background: #07101f; opacity: 0; pointer-events: none; }
 #app { text-shadow: 0 1px 3px #0007; }
-:root[data-theme="contrast"] :is(#bg, #veil) { display: none; }
-:root[data-theme="contrast"] :is(#app, .landing) { text-shadow: none; }
-:root[data-theme="contrast"] .landing { background: #000; }
 
 /* 위쪽에 붙는 이름·점수와 바로가기 */
 #mini { position: fixed; z-index: 4; left: 8px; right: 8px; top: calc(env(safe-area-inset-top) + 6px); max-width: 34rem; margin: 0 auto; border-radius: 1.3rem; background: var(--solid); border: 1px solid var(--line); padding: 0.35rem 0.5rem 0.45rem; visibility: hidden; opacity: 0; transform: translateY(-10px); transition: 0.2s; }
@@ -305,7 +289,6 @@ details.card[open] > summary::after { content: "－" / ""; }
 
 /* 점수대 색 */
 .s5 { --c: #5fe3a1; } .s4 { --c: #69c3ff; } .s3 { --c: #ffd75e; } .s2 { --c: #ffa75c; } .s1 { --c: #ff8f9c; }
-:root[data-theme="contrast"] :is(.s1, .s2, .s3, .s4, .s5) { --c: #ffe14d; }
 .legend { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.55rem; font-size: 0.64rem; font-weight: 600; margin-top: 0.4rem; padding: 0.35rem 0.2rem 0; border-top: 1px solid var(--line); }
 .legend span::before { content: "●" / ""; color: var(--c); margin-right: 0.2rem; }
 .points, .fact em { font-style: normal; font-weight: 800; color: var(--c); }
@@ -337,14 +320,17 @@ details.card[open] > summary::after { content: "－" / ""; }
 .logo svg { display: block; width: 100%; filter: drop-shadow(0 6px 18px #0008); }
 .logo.play .ring { animation: logo-draw 0.6s ease-out backwards; }
 .logo.play .peaks { animation: logo-rise 0.6s 0.3s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
-.logo.play :is(.sun, .moon, .spark) { transform-box: fill-box; transform-origin: center; animation: logo-light 0.4s 0.75s ease-out both; }
+.logo.play :is(.sun, .moon, .glint) { transform-box: fill-box; transform-origin: center; animation: logo-light 0.4s 0.75s ease-out both; }
 .logo.play .moon { animation-delay: 0.95s; }
-.logo.play .spark { animation: logo-twinkle 0.5s 1.15s ease-out both; }
+/* 가운데 빛: 처음 한 번 켜진 뒤, 4.5초마다 한 번 부드럽게 반짝인다. */
+.logo.play .glint { animation: logo-twinkle 0.5s 1.15s ease-out both, logo-shine 4.5s 2s ease-in-out infinite; }
 .logo.play .waves { animation: logo-ripple 0.7s 0.8s ease-in-out both; }
 @keyframes logo-draw { from { stroke-dasharray: 0 1; } to { stroke-dasharray: 1 0; } }
 @keyframes logo-rise { from { transform: translateY(46px); opacity: 0; } }
 @keyframes logo-light { from { transform: scale(0.3); opacity: 0; } }
 @keyframes logo-twinkle { 0% { transform: scale(0) rotate(-45deg); opacity: 0; } 60% { transform: scale(1.5); opacity: 1; } }
+/* 별은 90도 돌면 처음 모양과 같아서 끊김 없이 되풀이된다. */
+@keyframes logo-shine { 0%, 70% { transform: none; } 85% { transform: scale(1.45) rotate(45deg); filter: brightness(1.15) drop-shadow(0 0 5px #ffe9a8); } 100% { transform: rotate(90deg); } }
 @keyframes logo-ripple { 0% { opacity: 0; transform: translateX(-2px); } 40% { opacity: 1; transform: translateX(2px); } 70% { transform: translateX(-1px); } }
 @media (prefers-reduced-motion: reduce) { .logo, .logo * { animation: none !important; } }
 

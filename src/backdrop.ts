@@ -15,7 +15,7 @@ let key = "";
 export function backdrop(next: Weather = weather): void {
   weather = next;
   const time = daytime();
-  const wanted = [time, weather, state.theme === "contrast", state.motion].join();
+  const wanted = [time, weather, state.scene, state.motion].join();
   if (wanted === key) return;
   key = wanted;
   bg.replaceChildren(scenery(time, weather));

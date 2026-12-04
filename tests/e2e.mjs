@@ -180,7 +180,10 @@ try {
 
   await tab("설정");
   await page.getByRole("button", { name: "아주 크게" }).click();
-  await page.getByRole("button", { name: "또렷하게" }).click();
+  for (const name of ["바다와 등대", "신비한 밤하늘"]) {
+    await page.getByRole("button", { name }).click();
+    await page.waitForFunction(() => [...document.querySelectorAll("#bg img")].every((i) => i.complete && i.naturalWidth > 0));
+  }
   await shot("6-settings");
   for (const name of ["오늘", "운세", "좋은 날", "재미"]) {
     await tab(name);

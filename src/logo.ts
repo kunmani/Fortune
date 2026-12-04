@@ -34,7 +34,7 @@ export function logo(animate: boolean): HTMLElement {
     <g class="moon"><path transform="translate(131 58)" d="M0-11A11 11 0 1 0 10.5 3.3 9 9 0 0 1 0-11Z" fill="#e8ecf8"/></g>
     <g clip-path="url(#logo-lake)"><g class="peaks">${PEAKS.map(([d, fill]) =>
       `<path d="${d}" fill="url(#logo-${fill})"/><path d="${d.slice(0, -1)}" fill="none" stroke="${gold}" stroke-width="3.2" stroke-linecap="round"/>`).join("")}</g></g>
-    <g class="spark"><circle cx="100" cy="62" r="13" fill="url(#logo-halo)"/><path d="M100 51Q100 62 111 62Q100 62 100 73Q100 62 89 62Q100 62 100 51Z" fill="#fff8e0"/></g>
+    <g class="glint"><circle cx="100" cy="62" r="13" fill="url(#logo-halo)"/><path d="M100 51Q100 62 111 62Q100 62 100 73Q100 62 89 62Q100 62 100 51Z" fill="#fff8e0"/></g>
     <g class="waves" fill="none" stroke="${gold}" stroke-width="4" stroke-linecap="round">${WAVES.map((d) => `<path d="${d}"/>`).join("")}</g>
   </svg>`;
   return box;

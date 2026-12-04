@@ -67,6 +67,52 @@ const Terrain = (() => {
     } },
   };
 
+  /*
+   * 바다와 신비한 밤하늘. ripple이 있는 지형은 물을 파도 기울기로 계산한다.
+   * sky는 [지평선, 가운데, 위] 색(src/scenery.ts의 TONES와 같게), moon은 해·달의 [가로, 지평선 위 높이] 화면 비율.
+   */
+  SCENES.coast = {
+    eye: 0.24, water: 0, snowline: 9, horizon: 0.455, ripple: 1,
+    height: (x, z, o) => {
+      const head = dome(x, z, 0.88, 4.35, 0.5, 0.6), rock = dome(x, z, 0.5, 3.5, 0.13, 0.2), isle = dome(x, z, -2.3, 12.5, 1.1, 1.2);
+      const crag = eroded(x * 3.2 + 7, z * 3.2, o);
+      return -0.09 + head * (0.34 + crag * 0.5) + rock * (0.05 + crag * 0.3) + isle * (0.55 + eroded(x * 1.2 + 3, z * 1.2, o) * 0.9);
+    },
+    light: {
+      morning: { sun: [1.5, 1.02, 0.74], sky: [0.34, 0.4, 0.64], haze: [214, 180, 190], dir: [-0.8, 0.34, -0.3] },
+      day: { sun: [1.36, 1.28, 1.12], sky: [0.36, 0.52, 0.8], haze: [164, 204, 236], dir: [-0.6, 0.66, -0.4] },
+      evening: { sun: [1.65, 0.8, 0.42], sky: [0.3, 0.25, 0.52], haze: [206, 126, 130], dir: [-0.86, 0.26, -0.15] },
+      night: { sun: [0.3, 0.4, 0.66], sky: [0.08, 0.12, 0.28], haze: [34, 52, 98], dir: [-0.7, 0.55, -0.3] },
+    },
+    water_colors: {
+      morning: { sky: [[246, 201, 189], [148, 143, 196], [51, 81, 143]], deep: [26, 48, 84], glint: [255, 226, 178], moon: [0.2, 0.09] },
+      day: { sky: [[180, 219, 244], [58, 138, 214], [21, 83, 168]], deep: [8, 54, 92], glint: [255, 248, 224], moon: [0.2, 0.25] },
+      evening: { sky: [[250, 158, 112], [124, 74, 134], [34, 42, 98]], deep: [26, 26, 62], glint: [255, 184, 108], moon: [0.2, 0.07] },
+      night: { sky: [[44, 66, 118], [13, 24, 62], [3, 6, 22]], deep: [4, 12, 30], glint: [206, 224, 255], moon: [0.2, 0.2] },
+    },
+  };
+  SCENES.aurora = {
+    eye: 0.2, water: 0, snowline: 0.62, horizon: 0.52, ripple: 0.22,
+    height: (x, z, o) => {
+      const far = smooth(3.4, 6.4, z);
+      const a = dome(x, z, -1.0, 7.6, 1.0, 1.2), b = dome(x, z, 0.85, 8.4, 1.1, 1.3), c = dome(x, z, 0.05, 10.5, 1.0, 1.2);
+      const crag = eroded(x * 1.25 + 41, z * 1.25, o);
+      return -0.14 + far * (eroded(x * 0.9 + 2.5, z * 0.9, o) * 0.34 + a * (0.5 + crag * 0.7) + b * (0.36 + crag * 0.6) + c * (0.3 + crag * 0.5));
+    },
+    light: {
+      morning: { sun: [1.2, 0.86, 1.0], sky: [0.34, 0.34, 0.7], haze: [170, 140, 200], dir: [0.8, 0.4, -0.2] },
+      day: { sun: [1.1, 1.08, 1.25], sky: [0.34, 0.44, 0.82], haze: [140, 160, 222], dir: [0.7, 0.6, -0.3] },
+      evening: { sun: [1.25, 0.56, 0.86], sky: [0.26, 0.2, 0.6], haze: [128, 76, 150], dir: [0.85, 0.3, -0.15] },
+      night: { sun: [0.3, 0.52, 0.66], sky: [0.07, 0.13, 0.3], haze: [30, 46, 92], dir: [0.7, 0.55, -0.2] },
+    },
+    water_colors: {
+      morning: { sky: [[232, 176, 200], [110, 96, 176], [38, 40, 110]], deep: [30, 28, 72], glint: [255, 232, 214], moon: [0.8, 0.28], aurora: 0.3 },
+      day: { sky: [[176, 172, 230], [82, 108, 188], [34, 52, 128]], deep: [20, 34, 82], glint: [240, 240, 255], moon: [0.8, 0.28], aurora: 0.2 },
+      evening: { sky: [[206, 112, 160], [82, 46, 128], [24, 18, 74]], deep: [20, 12, 48], glint: [255, 214, 170], moon: [0.8, 0.28], aurora: 0.65 },
+      night: { sky: [[38, 52, 108], [14, 16, 64], [4, 3, 26]], deep: [5, 6, 26], glint: [198, 236, 255], moon: [0.8, 0.28], aurora: 1 },
+    },
+  };
+
   const LIGHT = {
     morning: { sun: [1.5, 1.0, 0.72], sky: [0.34, 0.38, 0.62], haze: [190, 166, 196], dir: [0.82, 0.36, -0.2] },
     day: { sun: [1.35, 1.27, 1.1], sky: [0.36, 0.52, 0.78], haze: [150, 192, 232], dir: [0.7, 0.62, -0.3] },
@@ -75,12 +121,12 @@ const Terrain = (() => {
   };
 
   function draw(width, height, kind, time, weather) {
-    const scene = SCENES[kind], lt = LIGHT[time];
+    const scene = SCENES[kind], lt = (scene.light ?? LIGHT)[time];
     const canvas = document.createElement("canvas");
     canvas.width = width; canvas.height = height;
     const out = canvas.getContext("2d");
     const img = out.createImageData(width, height), px = img.data;
-    const horizon = height * 0.625, focal = height * 0.92, zNear = 0.55, zFar = 15;
+    const horizon = height * (scene.horizon ?? 0.625), focal = height * 0.92, zNear = 0.55, zFar = 15;
     const wet = weather === "rain", snowy = weather === "snow", cloudy = weather === "cloud";
     const sunPower = wet ? 0.28 : snowy ? 0.7 : cloudy ? 0.62 : 1;
     const ll = Math.hypot(...lt.dir), L = lt.dir.map((v) => v / ll);
@@ -150,6 +196,48 @@ const Terrain = (() => {
       return out3;
     }
 
+    /** 파도 한 점: 기울기에 따라 하늘·산이 비치고, 해·달 쪽으로 빛길이 생긴다. */
+    function ripples(col, row, rTop, reflect) {
+      const w = scene.water_colors[time], depth = Math.max(0.0015, (row + 0.5 - horizon) / focal);
+      const z = scene.eye / depth, x = ((col - width / 2) / focal) * z, calm = scene.ripple;
+      let sx = 0, sz = 0;
+      for (const [fx, fz, amp] of [[1.6, 2.6, 0.3], [5, 11, 0.26], [15, 32, 0.26], [44, 90, 0.2]]) {
+        const fade = Math.min(1, 14 / (z * fz * 0.2)); // 먼 곳의 잔물결은 뭉개 얼룩을 막는다
+        noised(x * fx + 3.1, z * fz);
+        sx += ndx * amp * fade * 0.12 * calm;
+        sz += ndy * amp * fade * 0.12 * calm;
+      }
+      if (wet) { sx += (noise(x * 40, z * 40) - 0.5) * 0.1; sz += (noise(x * 33 + 7, z * 33) - 0.5) * 0.1; }
+      const up = Math.max(0.004, depth + sz * 0.9), side = sx * 0.9;
+      // 비친 하늘색
+      const v = Math.min(1, up * 3.2), a = v < 0.4 ? 0 : 1, t = v < 0.4 ? v / 0.4 : (v - 0.4) / 0.6;
+      let c = [0, 1, 2].map((k) => w.sky[a][k] + (w.sky[a + 1][k] - w.sky[a][k]) * t);
+      if (w.aurora && !wet) {
+        const band = (center, wide) => Math.exp(-(((up - center - noise((x / z) * 9 + side * 6, 3) * 0.07) / wide) ** 2));
+        const rays = 0.55 + 0.9 * noise((x / z + side) * 130, 11);
+        const g1 = band(0.13, 0.045) * w.aurora * rays * (cloudy ? 0.4 : 0.8), g2 = band(0.23, 0.055) * w.aurora * rays * (cloudy ? 0.3 : 0.6);
+        c = [c[0] + 120 * g2, c[1] + 160 * g1 + 40 * g2, c[2] + 90 * g1 + 150 * g2];
+      }
+      // 땅이 비치는 곳
+      const src = Math.round(row + sz * focal * 0.05 * Math.min(1, depth * 9));
+      const at = Math.round(Math.max(0, Math.min(height - 1, src)));
+      if (reflect && at < rTop && (reflect[at * 3] || reflect[at * 3 + 1] || reflect[at * 3 + 2])) c = [0, 1, 2].map((k) => reflect[at * 3 + k]);
+      // 비스듬히 볼수록(멀수록) 하늘이, 가까울수록 물속 색이 보인다
+      const fresnel = 0.28 + 0.72 * Math.pow(1 - Math.min(1, depth * 2.4 + Math.abs(sz) * 0.8), 3);
+      c = c.map((v, k) => w.deep[k] + (v - w.deep[k]) * fresnel);
+      // 해·달 빛길
+      const toward = (col / width - w.moon[0]) * (width / focal) + side * 0.55;
+      const lane = Math.exp(-((toward / (0.016 + depth * 0.22)) ** 2));
+      const spark = smooth(0.62, 0.84, noise(x * 55 + sx * 40, z * 120)) * 1.6 + smooth(0.52, 0.9, 0.5 + sz * 9) * 0.25;
+      const light = lane * (0.1 + spark * 0.7) * Math.max(0.3, 1 - depth * 1.5) * (wet ? 0.08 : cloudy ? 0.35 : 1);
+      const air = Math.max(0, 1 - depth * 28);
+      return c.map((v, k) => {
+        let out = v + (w.glint[k] - v) * Math.min(1, light);
+        out += (haze[k] - out) * air * (wet ? 0.85 : 0.5);
+        return wet || cloudy ? out * 0.9 : out;
+      });
+    }
+
     for (let col = 0; col < width; col++) {
       const sx = (col - width / 2) / focal;
       let top = height;           // 이 줄에서 이미 칠한 가장 높은 곳
@@ -167,7 +255,8 @@ const Terrain = (() => {
           const ry = Math.min(height, Math.ceil(horizon + ((y + scene.eye) / z) * focal));
           if (ry > rTop) {
             const c = shade(x, z, y, z);
-            for (let row = Math.max(0, rTop); row < ry; row++) reflect.set(c, row * 3);
+            const from = scene.ripple ? Math.max(rTop, Math.floor(horizon + (scene.eye / z) * focal)) : Math.max(0, rTop);
+            for (let row = from; row < ry; row++) reflect.set(c, row * 3);
             rTop = ry;
           }
         }
@@ -192,7 +281,16 @@ const Terrain = (() => {
         }
         if (top <= 0) break;
       }
-      if (scene.water !== null) {
+      if (scene.ripple) {
+        for (let row = Math.floor(horizon); row < height; row++) {
+          const i = (row * width + col) * 4;
+          if (!isWater[row] && px[i + 3] === 255) continue; // 땅
+          const c = ripples(col, row, rTop, reflect);
+          const alpha = px[i + 3] / 255;
+          for (let k = 0; k < 3; k++) px[i + k] = !isWater[row] && alpha ? px[i + k] * alpha + c[k] * (1 - alpha) : c[k];
+          px[i + 3] = 255;
+        }
+      } else if (scene.water !== null) {
         for (let row = Math.floor(horizon); row < height; row++) {
           const z = isWater[row];
           if (!z) continue;
@@ -213,5 +311,80 @@ const Terrain = (() => {
     out.putImageData(img, 0, 0);
     return canvas;
   }
-  return { draw };
+  /** 곶 위의 등대 — 해가 비치는 쪽을 밝게, 반대쪽을 어둡게 칠하고 물에도 비춘다. 불빛 위치를 돌려준다. */
+  function lighthouse(canvas, time, weather) {
+    const g = canvas.getContext("2d"), scene = SCENES.coast, lt = scene.light[time];
+    const { width, height } = canvas, horizon = height * scene.horizon, focal = height * 0.92;
+    const wx = 0.73, wz = 4.2, ground = scene.height(wx, wz, 8);
+    const k = focal / wz, cx = width / 2 + wx * k, base = horizon - (ground - scene.eye) * k + 5;
+    const tall = 0.52 * k, bottom = 0.052 * k, top = 0.033 * k;
+    const dim = weather === "rain" ? 0.55 : weather === "cloud" ? 0.8 : 1;
+    const tone = (rgb, amount) => `rgb(${rgb.map((v, i) => Math.round(Math.min(255, v * (lt.sun[i] * amount * dim + lt.sky[i] * 0.85)))).join()})`;
+    const round = (rgb, left, right) => {
+      const l = g.createLinearGradient(left, 0, right, 0);
+      [[0, 0.62], [0.22, 0.86], [0.55, 0.45], [0.82, 0.1], [1, 0.03]].forEach(([at, amount]) => l.addColorStop(at, tone(rgb, amount)));
+      return l;
+    };
+    const part = (rgb, y0, y1, w0, w1) => {
+      g.fillStyle = round(rgb, cx - w0, cx + w0);
+      g.beginPath();
+      g.moveTo(cx - w0, y0);
+      g.lineTo(cx - w1, y1);
+      g.quadraticCurveTo(cx, y1 + w1 * 0.16, cx + w1, y1);
+      g.lineTo(cx + w0, y0);
+      g.quadraticCurveTo(cx, y0 + w0 * 0.34, cx - w0, y0);
+      g.fill();
+    };
+    const white = [214, 208, 198], red = [150, 48, 52], dark = [44, 44, 56];
+    const widthAt = (f) => bottom + (top - bottom) * f;
+    // 관리동
+    g.fillStyle = tone(white, 0.5);
+    g.fillRect(cx + bottom * 0.5, base - tall * 0.13, bottom * 2.1, tall * 0.13);
+    g.fillStyle = tone(red, 0.55);
+    g.beginPath();
+    g.moveTo(cx + bottom * 0.35, base - tall * 0.13);
+    g.lineTo(cx + bottom * 1.55, base - tall * 0.21);
+    g.lineTo(cx + bottom * 2.75, base - tall * 0.13);
+    g.fill();
+    part(white, base, base - tall, bottom, top);
+    for (const [from, to] of [[0.2, 0.36], [0.58, 0.74]]) part(red, base - tall * from, base - tall * to, widthAt(from), widthAt(to));
+    g.fillStyle = tone(dark, 0.4);
+    for (const f of [0.1, 0.46, 0.83]) g.fillRect(cx - top * 0.35, base - tall * f - 8, 5, 9);
+    // 전망대, 등실, 지붕
+    const deck = base - tall;
+    part(dark, deck + 3, deck - 5, top * 1.55, top * 1.55);
+    g.strokeStyle = tone(dark, 0.5);
+    g.lineWidth = 1.5;
+    for (let i = -3; i <= 3; i++) { g.beginPath(); g.moveTo(cx + (i * top) / 2.1, deck - 5); g.lineTo(cx + (i * top) / 2.1, deck - 16); g.stroke(); }
+    g.beginPath(); g.moveTo(cx - top * 1.5, deck - 16); g.lineTo(cx + top * 1.5, deck - 16); g.stroke();
+    const lamp = deck - 5 - tall * 0.075;
+    const lit = time === "night" || time === "evening" || weather === "rain";
+    g.fillStyle = lit ? "#fff1b8" : tone([150, 180, 200], 0.6);
+    g.fillRect(cx - top * 0.85, deck - 5 - tall * 0.15, top * 1.7, tall * 0.15);
+    g.fillStyle = tone(dark, 0.4);
+    for (const dx of [-0.85, -0.3, 0.25, 0.8]) g.fillRect(cx + top * dx, deck - 5 - tall * 0.15, 1.8, tall * 0.15);
+    g.fillStyle = round(red, cx - top, cx + top);
+    g.beginPath();
+    g.moveTo(cx - top * 1.12, deck - 5 - tall * 0.15);
+    g.quadraticCurveTo(cx, deck - 5 - tall * 0.31, cx + top * 1.12, deck - 5 - tall * 0.15);
+    g.fill();
+    g.fillStyle = tone(dark, 0.4);
+    g.fillRect(cx - 1, deck - 5 - tall * 0.29, 2, tall * 0.06);
+    if (lit) {
+      const halo = g.createRadialGradient(cx, lamp, 0, cx, lamp, top * 5);
+      halo.addColorStop(0, "rgba(255,236,170,.75)");
+      halo.addColorStop(1, "rgba(255,236,170,0)");
+      g.fillStyle = halo;
+      g.fillRect(cx - top * 5, lamp - top * 5, top * 10, top * 10);
+      // 불빛이 물에 길게 흔들린다
+      for (let y = horizon + 40, i = 0; y < horizon + 190; y += 5, i++) {
+        g.fillStyle = `rgba(255,226,150,${0.4 * (1 - i / 30)})`;
+        const w = 5 + ((i * 37) % 17);
+        g.fillRect(cx - w / 2 + Math.sin(i * 2.3) * 6, y, w, 1.8);
+      }
+    }
+    return { x: cx / width, y: lamp / height };
+  }
+
+  return { draw, lighthouse };
 })();

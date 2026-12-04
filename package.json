@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "prepare-assets": "node scripts/prepare.mjs",
-    "scenery": "node scripts/make-scenery.mjs",
+    "scenery": "node scripts/make-scenery.mjs && node scripts/make-scenes.mjs",
     "dev": "npm run prepare-assets && vite --host",
     "build": "npm run prepare-assets && tsc && vite build && node scripts/make-sw.mjs",
     "preview": "vite preview --host",
