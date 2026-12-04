@@ -156,9 +156,22 @@ try {
   await must("오늘 안부 보내기");
   const [image] = await Promise.all([
     page.waitForEvent("download"),
-    page.evaluate(() => { navigator.canShare = () => false; }).then(() => page.getByRole("button", { name: "그림으로 보내기" }).click()),
+    page.evaluate(() => { navigator.canShare = () => false; })
+      .then(() => page.getByRole("button", { name: "보내기", exact: true }).click())
+      .then(() => page.getByRole("button", { name: "그림으로 보내기" }).click()),
   ]);
   await image.saveAs(`${shots}/card.png`);
+
+  // 새해 덕담 카드
+  await tab("재미");
+  await page.getByRole("button", { name: "새해 덕담 카드" }).click();
+  await page.getByLabel("받는 분", { exact: true }).fill("어머니");
+  await page.getByLabel("받는 분의 띠").selectOption("토끼");
+  await page.getByRole("button", { name: "가족 화목" }).click();
+  await page.waitForFunction(() => document.querySelector("canvas.greeting")?.getAttribute("aria-label")?.includes("토끼띠"));
+  await noSideScroll("덕담 카드");
+  const [greeting] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "그림으로 보내기" }).click()]);
+  await greeting.saveAs(`${shots}/greeting.png`);
 
   // 백업 → 가져오기, 엉뚱한 파일 거절
   await tab("설정");

@@ -65,8 +65,16 @@ export function download(blob: Blob, name: string): void {
 
 export async function sendCard(data: CardData): Promise<void> {
   try {
-    const blob = await draw(data);
-    const file = new File([blob], "하루빛-오늘의운세.png", { type: "image/png" });
+    await sendImage(await draw(data), "하루빛-오늘의운세.png");
+  } catch {
+    toast("그림을 보내지 못했습니다.");
+  }
+}
+
+/** 그림을 공유 창으로 보내고, 안 되는 휴대폰에서는 저장한다. */
+export async function sendImage(blob: Blob, name: string): Promise<void> {
+  try {
+    const file = new File([blob], name, { type: "image/png" });
     if (navigator.canShare?.({ files: [file] })) {
       try {
         return await navigator.share({ files: [file] });

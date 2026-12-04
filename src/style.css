@@ -66,18 +66,20 @@ p { margin: 0.35rem 0; }
 .advice .icon { color: var(--brand); margin-top: 0.2em; }
 
 button, select, input, summary { font: inherit; color: inherit; }
-button, select, input[type="text"], input[type="time"], summary { min-height: 3rem; }
+select, input[type="text"], input[type="time"], summary { min-height: 3rem; }
+/* 버튼은 낮게 두되 손가락으로 누를 수 있는 크기(44px 이상)는 지킨다. */
+button { min-height: max(44px, 2.3rem); }
 :focus-visible { outline: 4px solid var(--brand); outline-offset: 2px; }
 .btn, .choice {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
-  border: 1.5px solid var(--line); border-radius: 1rem; padding: 0.45rem 0.9rem; font-weight: 700; cursor: pointer;
+  border: 1.5px solid var(--line); border-radius: 0.85rem; padding: 0.2rem 0.8rem; line-height: 1.4; font-weight: 700; cursor: pointer;
   background: var(--card); transition: transform 0.12s ease;
 }
 .btn:active, .choice:active { transform: scale(0.97); }
 .btn { background: var(--sel); border-color: transparent; color: var(--sel-text); text-shadow: none; }
 .btn.secondary { background: var(--card); border-color: var(--line); color: var(--text); }
 .btn.secondary .icon { color: var(--brand); }
-.btn.big { width: 100%; min-height: 3.6rem; font-size: 1.12rem; margin-top: 0.7rem; }
+.btn.big { width: 100%; min-height: max(48px, 2.5rem); font-size: 1.05rem; margin-top: 0.6rem; }
 .btn.link { background: none; border: 0; box-shadow: none; color: var(--sub); text-decoration: underline; padding: 0; }
 .btn:disabled { opacity: 0.6; }
 .choice[aria-pressed="true"] { background: var(--sel); border-color: var(--sel); color: var(--sel-text); text-shadow: none; }
@@ -121,7 +123,7 @@ summary { cursor: pointer; font-weight: 700; padding-top: 0.5rem; }
 .month-nav strong { grid-column: 1 / -1; grid-row: 1; white-space: nowrap; font-size: 1.2rem; }
 .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; text-align: center; margin: 0 -0.55rem 0.6rem; }
 .week { font-weight: 700; color: var(--sub); }
-.cell { border: 1.5px solid transparent; background: none; border-radius: 0.85rem; padding: 0; min-height: 3rem; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.2; cursor: pointer; }
+.cell { border: 1.5px solid transparent; background: none; border-radius: 0.85rem; padding: 0; min-height: max(44px, 2.4rem); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.2; cursor: pointer; }
 .cell small { color: var(--good); }
 .cell.good { background: var(--good-bg); font-weight: 800; }
 .cell.today { border: 2px dashed var(--brand); }
@@ -144,7 +146,7 @@ summary { cursor: pointer; font-weight: 700; padding-top: 0.5rem; }
   border: 1px solid var(--line); border-radius: 1.6rem; box-shadow: var(--shadow);
 }
 /* 탭 글자는 크게 설정해도 한 줄에 들어가도록 상한을 둔다. */
-#tabs a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.1rem; min-height: 3.8rem; border-radius: 1.25rem; text-decoration: none; color: var(--sub); font-size: min(0.82rem, 4vw); font-weight: 700; white-space: nowrap; }
+#tabs a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.05rem; min-height: 3.2rem; line-height: 1.35; border-radius: 1.1rem; text-decoration: none; color: var(--sub); font-size: min(0.82rem, 4vw); font-weight: 700; white-space: nowrap; }
 #tabs a .icon { width: 1.6rem; height: 1.6rem; }
 #tabs a[aria-current] { color: var(--sel-text); background: var(--sel); text-shadow: none; }
 #toast { position: fixed; left: 1rem; right: 1rem; bottom: 6.5rem; z-index: 7; background: #1d1830; color: #fff; border: 1px solid #fff3; border-radius: 1rem; padding: 0.8rem 1rem; text-align: center; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
@@ -195,12 +197,19 @@ summary { cursor: pointer; font-weight: 700; padding-top: 0.5rem; }
 .landing .privacy { margin-top: auto; padding-top: min(0.8rem, 1.5svh); font-size: min(0.75rem, 3.4vw); color: #cfc8e2; display: flex; gap: 0.35rem; align-items: center; justify-content: center; }
 .install-guide { text-align: left; background: #0a1224d9; border-radius: 1rem; padding: 0.7rem 0.9rem; margin-top: 0.4rem; }
 @media (max-height: 600px) { .landing .logo { width: 22svh; } }
-.newyear-link { background: #f3c969; color: #1d1038; text-shadow: none; margin: 0 0 0.85rem; }
+/* 시작 화면의 금테와 맞춘 남색 바탕 + 가는 금선 */
+.btn.newyear-link { background: linear-gradient(180deg, #1b2b57e6, #0f1a39e6); border: 1px solid #d9c190; color: #f4e3b8; letter-spacing: 0.04em; margin: 0 0 0.85rem; box-shadow: inset 0 0 0 3px #0f1a39, inset 0 0 0 4px #d9c19055; }
+:root[data-theme="contrast"] .btn.newyear-link { background: #000; border: 2px solid #fff; color: #fff; box-shadow: none; }
+.send-ways .btn.big:first-child, .send-ways .kakao:first-child .btn.big { margin-top: 0; }
+.send-ways { scroll-margin: 7rem 0; }
+.send-ways .kakao { margin-bottom: 0; }
+.greeting { display: block; width: 100%; max-width: 22rem; height: auto; margin: 0 auto 0.85rem; border-radius: 1rem; }
+.choices[aria-label="재미 메뉴"] .choice:last-child:nth-child(odd) { grid-column: 1 / -1; }
 #app > .landing { animation: none; }
 .choices[aria-label="재미 메뉴"] { display: grid; grid-template-columns: 1fr 1fr; }
-.choices[aria-label="재미 메뉴"] .choice { flex-direction: column; gap: 0; padding: 0.7rem 0.2rem; border-radius: 1.2rem; }
+.choices[aria-label="재미 메뉴"] .choice { flex-direction: column; gap: 0; padding: 0.3rem 0.2rem; border-radius: 1rem; }
 .choices[aria-label="재미 메뉴"] .choice::before { content: none; }
-.choices[aria-label="재미 메뉴"] span { font-size: 1.6rem; }
+.choices[aria-label="재미 메뉴"] span { font-size: 1.3rem; }
 
 /* 오늘 화면 — 시간대별 하늘 */
 #app[data-route="today"] > h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -324,7 +333,7 @@ details.card[open] > summary::after { content: "－" / ""; }
 .spark i.today { background: var(--gold); }
 
 .actions.three { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
-.actions.three .btn { flex-direction: column; gap: 0.15rem; padding: 0.5rem 0.1rem; font-size: min(0.82rem, 3.9vw); line-height: 1.3; }
+.actions.three .btn { flex-direction: column; gap: 0.1rem; padding: 0.3rem 0.1rem; font-size: min(0.82rem, 3.9vw); line-height: 1.3; }
 
 /* 로고: 금테 → 산 → 해 → 달 → 물결 → 반짝임. 약 1.6초 */
 .logo { width: min(62vw, 31svh); }

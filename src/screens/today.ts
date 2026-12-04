@@ -14,7 +14,7 @@ import { activeProfile, localDate, save, state, type Profile } from "../store";
 import { bandOf, FACTOR_NAMES, factorText, softLevel } from "../text";
 import { openNewYear } from "./fun";
 import { reportYear } from "./newyear";
-import { button, card, choices, h, shareButton, speakButton } from "../ui";
+import { button, card, choices, h, speakButton } from "../ui";
 
 /** 이름 뒤에 받침에 맞는 조사: 영순이가 / 순자가 */
 const subject = (name: string): string => {
@@ -27,7 +27,7 @@ const subject = (name: string): string => {
 function newYearLink(): HTMLElement | null {
   const month = new Date().getMonth();
   if (month >= 2 && month < 9) return null;
-  return button(`🌅 ${reportYear()}년 신년 운세 보기`, openNewYear, "btn big newyear-link");
+  return button(`${reportYear()}년 신년 운세 보기  ›`, openNewYear, "btn big newyear-link");
 }
 
 const gradeOf = (score: number) => (({ good: "good", mid: "neutral", care: "caution" } as const)[bandOf(score)]);
@@ -211,7 +211,21 @@ export async function renderToday(): Promise<HTMLElement[]> {
   const good = card("오늘 하기 좋은 일", purposeFacts(days[i],
     fact("이사·집수리", moons[i].sonless ? "◎ 손 없는 날" : "△ 손 있는 날", "", moons[i].sonless)));
   const read = h("div", { class: "actions" }, speakButton(text));
-  const buttons = h("div", { class: "actions three" }, big ? null : speakButton(text), shareButton(text), withIcon(button("그림으로 보내기", picture, "btn secondary"), "spark"));
+  // 보내는 방법은 「보내기」를 눌렀을 때만 펼친다.
+  const ways = h("div", { class: "card send-ways", hidden: true },
+    kakaoShare(() => ({
+      title: `${profile.name}님의 오늘: ${t.advanced.level}`,
+      description: `${dateText} · ${t.advanced.score}점. ${overall.advice}`,
+    })),
+    withIcon(button("글로 보내기", () => void share(text()), "btn big secondary"), "share"),
+    withIcon(button("그림으로 보내기", picture, "btn big secondary"), "spark"));
+  const send: HTMLButtonElement = withIcon(button("보내기", () => {
+    ways.hidden = !ways.hidden;
+    send.setAttribute("aria-expanded", String(!ways.hidden));
+    if (!ways.hidden) ways.scrollIntoView({ block: "nearest" });
+  }, "btn secondary"), "share");
+  send.setAttribute("aria-expanded", "false");
+  const buttons = h("div", { class: "actions" }, big ? null : speakButton(text), send);
   const week = weekCard(days, i);
   const areas = full ? areaCards(t.areas) : [];
   const brief = full ? null : briefCard(t.areas, t.advanced.areas);
@@ -245,10 +259,7 @@ export async function renderToday(): Promise<HTMLElement[]> {
     good,
     card("오늘 하면 좋은 것", advice(overall.advice), h("p", { class: "careful" }, h("b", {}, "조심 "), overall.caution)),
     buttons,
-    kakaoShare(() => ({
-      title: `${profile.name}님의 오늘: ${t.advanced.level}`,
-      description: `${dateText} · ${t.advanced.score}점. ${overall.advice}`,
-    })),
+    ways,
     week,
     brief,
     ...detail,
