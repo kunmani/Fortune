@@ -337,5 +337,5 @@ def build_life_fortune(
         "intro": intro,
         "areas": areas,
         "daewoon_story": daewoon_story,
-        "note": "평생 운세는 원국·대운 규칙 템플릿이며 LLM을 쓰지 않습니다. 참고용입니다.",
+        "note": "평생 운세는 원국·대운 규칙 템플릿입니다. 참고용입니다.",
     }

@@ -1,6 +1,7 @@
 import { backdrop } from "../backdrop";
 import { exportBackup, importBackup } from "../backup";
 import { withIcon } from "../icons";
+import { kakaoApp } from "../kakao";
 import { shareApp } from "../share";
 import { activeProfile, save, state } from "../store";
 import { button, card, choices, h, speakButton, toast } from "../ui";
@@ -98,7 +99,7 @@ export async function renderSettings(): Promise<HTMLElement[]> {
             }, "btn secondary")))),
         button("＋ 가족 추가", () => edit(null), "btn big")),
       backupCard(draw),
-      card("앱 알려주기", withIcon(button("앱 공유", () => void shareApp(), "btn big"), "share")));
+      card("앱 알려주기", kakaoApp(), withIcon(button("앱 공유", () => void shareApp(), "btn big"), "share")));
   };
   const edit = (id: string | null) => {
     root.replaceChildren(

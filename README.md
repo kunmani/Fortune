@@ -15,6 +15,11 @@
 오늘 화면에는 가족 전환, 그림으로 보내기, 위쪽 구역 바로가기가 있습니다. 자세히에서는 오늘의 달력, 좋은 날 3일, 가족 한눈에, 영역별 풀이, 점수 근거, 운세 일기, 절기·명절, 하루 안부까지 나옵니다.
 로고는 `src/logo.ts`(시작 화면, 움직임)와 `public/icon.svg`(앱 아이콘 — 바꾸면 `node scripts/make-icons.mjs`)입니다.
 
+## 카카오톡 공유
+`src/kakao.ts`의 `KEY`(또는 환경 변수 `VITE_KAKAO_KEY`)에 Kakao Developers의 **JavaScript 키**를 넣으면 버튼이 나타납니다(현재 하루빛 앱의 키가 들어 있습니다).
+콘솔에서 JavaScript SDK 도메인과 제품 링크의 웹 도메인에 `https://kunmani.github.io`를 등록해야 합니다.
+카드 그림은 `public/share.png`이며 `node scripts/make-share.mjs`로 다시 만듭니다.
+
 ## 실행
 ```
 npm install

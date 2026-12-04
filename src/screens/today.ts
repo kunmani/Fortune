@@ -8,6 +8,7 @@ import { scoreRing } from "../graphics";
 import { icon, withIcon, type IconName } from "../icons";
 import { sendCard } from "../card-image";
 import { call } from "../engine";
+import { kakaoShare } from "../kakao";
 import { share } from "../share";
 import { activeProfile, localDate, save, state, type Profile } from "../store";
 import { bandOf, FACTOR_NAMES, factorText, softLevel } from "../text";
@@ -226,6 +227,10 @@ export async function renderToday(): Promise<HTMLElement[]> {
     good,
     card("오늘 하면 좋은 것", advice(overall.advice), h("p", { class: "careful" }, h("b", {}, "조심 "), overall.caution)),
     buttons,
+    kakaoShare(() => ({
+      title: `${profile.name}님의 오늘: ${t.advanced.level}`,
+      description: `${dateText} · ${t.advanced.score}점. ${overall.advice}`,
+    })),
     week,
     brief,
     ...detail,

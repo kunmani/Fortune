@@ -2,6 +2,7 @@
 import { icon, withIcon } from "../icons";
 import { shareApp } from "../share";
 import { backdrop } from "../backdrop";
+import { kakaoApp } from "../kakao";
 import { logo } from "../logo";
 import { weatherOf } from "../scenery";
 import { state } from "../store";
@@ -27,6 +28,7 @@ export function landing(onStart: () => void): HTMLElement {
     h("h1", {}, "당신의 하루를 밝혀 드려요"),
     h("p", {}, "사주 · 운세 · 좋은 날 · 타로"),
     withIcon(button("시작하기", onStart, "btn big gold"), "spark"),
+    kakaoApp(),
     withIcon(button("앱 공유", () => void shareApp(), "btn big ghost"), "share"),
     installed ? null : button("휴대폰에 설치하는 법", () => {
       if (installEvent) {

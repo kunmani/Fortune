@@ -258,7 +258,7 @@ def compute_saju(
 
     return {
         "engine": "korean-saju",
-        "disclaimer": "참고용입니다. 만세력·명리 규칙 기반 계산이며 점술·상담을 대체하지 않습니다. 기본 풀이는 LLM을 쓰지 않습니다.",
+        "disclaimer": "참고용입니다. 만세력·명리 규칙 기반 계산이며 점술·상담을 대체하지 않습니다.",
         "input": {
             "solar": f"{year:04d}-{month:02d}-{day:02d} {hour:02d}:{minute:02d}",
             "lunar": _lunar_text(lunar, year, month, day),
