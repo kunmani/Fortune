@@ -2,6 +2,7 @@
 import { birthOf } from "../chart";
 import { call } from "../engine";
 import { scoreRing } from "../graphics";
+import { icon, type IconName } from "../icons";
 import { activeProfile, state } from "../store";
 import { button, card, choices, field, h, select, shareButton, speakButton, stopSpeaking, toast } from "../ui";
 import { renderTarot } from "./tarot";
@@ -9,7 +10,7 @@ import { newYearView } from "./newyear";
 
 type Tab = "tarot" | "match" | "zodiac" | "newyear";
 let tab: Tab = "tarot";
-const MENU: [Tab, string, string][] = [["tarot", "🃏", "타로"], ["match", "💞", "궁합"], ["zodiac", "🐉", "띠·삼재"], ["newyear", "🌅", "신년 리포트"]];
+const MENU: [Tab, IconName, string][] = [["tarot", "tarot", "타로"], ["match", "match", "궁합"], ["zodiac", "zodiac", "띠·삼재"], ["newyear", "newyear", "신년 리포트"]];
 
 /** 다른 화면에서 신년 리포트로 바로 간다. */
 export function openNewYear(): void {
@@ -97,9 +98,7 @@ export async function renderFun(): Promise<HTMLElement[]> {
     void draw();
   });
   picker.querySelectorAll("button").forEach((b, i) => {
-    const picture = h("span", {}, MENU[i][1]);
-    picture.setAttribute("aria-hidden", "true");
-    b.prepend(picture);
+    b.prepend(icon(MENU[i][1]));
   });
   return [picker, content];
 }

@@ -1,20 +1,22 @@
 import { backdrop } from "../backdrop";
 import { exportBackup, importBackup } from "../backup";
-import { withIcon } from "../icons";
+import { icon, withIcon } from "../icons";
 import { kakaoApp } from "../kakao";
 import { installBox } from "../install";
 import { SCENES, sceneOf } from "../scenes";
 import { shareApp, smsApp } from "../share";
 import { activeProfile, save, state } from "../store";
-import { button, card, choices, h, speakButton, toast } from "../ui";
+import { button, choices, h, segmented, speakButton, toast } from "../ui";
 import { profileForm } from "./profile";
 
 export function applyAppearance(): void {
   document.documentElement.dataset.size = state.textSize;
 }
 
+const VERSION = "0.1";
+
 /** 휴대폰을 바꿀 때를 위한 내보내기·가져오기. */
-function backupCard(done: () => void): HTMLElement {
+function backupBody(done: () => void): HTMLElement[] {
   const file = h("input", { type: "file", accept: ".json,application/json", hidden: true });
   file.onchange = async () => {
     const picked = file.files?.[0];
@@ -28,84 +30,117 @@ function backupCard(done: () => void): HTMLElement {
     }
     file.value = ""; // 같은 파일을 다시 골라도 반응하게 한다.
   };
-  return card("백업·옮기기",
+  return [
     h("p", {}, "휴대폰을 바꾸기 전에 저장해 두세요. 파일에는 가족의 생년월일이 들어 있으니 조심해서 보관하세요."),
     h("div", { class: "actions" },
       button("파일로 저장", exportBackup, "btn secondary"),
       button("파일에서 가져오기", () => file.click(), "btn secondary")),
-    file);
+    file];
 }
+
+const about = (): HTMLElement[] => [
+  h("h3", {}, "개인정보"),
+  h("p", {}, "입력한 생년월일과 일기는 이 휴대폰에만 저장하며, 하루빛 서버로 보내지 않습니다."),
+  h("p", {}, "「보내기」를 누르면 보내는 내용이 고른 앱으로 전달됩니다. 카카오톡 버튼이 있는 화면에서는 카카오의 프로그램을 불러옵니다."),
+  h("p", {}, "가족을 지우거나 브라우저의 사이트 데이터를 삭제하면 기록이 지워집니다."),
+  h("h3", {}, "이용 안내"),
+  h("p", {}, "만세력·명리 규칙을 단순하게 옮긴 참고용입니다. 전문가의 상담, 의료·법률·투자 판단을 대신하지 않습니다."),
+  h("h3", {}, "사용한 공개 소프트웨어"),
+  h("p", {}, "korean-saju, Pyodide, Pretendard, Lucide"),
+];
+
+/** 목록의 한 줄 — 누르면 아래에 펼쳐진다. */
+function row(label: string, value: string, ...body: (Node | null)[]): HTMLDetailsElement {
+  return h("details", { class: "row" },
+    h("summary", {}, h("span", {}, label), h("em", {}, value), icon("go")),
+    h("div", { class: "row-body" }, ...body.filter((n): n is Node => !!n)));
+}
+
+/** 펼친 줄에서 하나를 고르면 오른쪽의 값도 함께 바꾼다. */
+function pickRow<T extends string | number>(label: string, name: string, options: [T, string][], value: T, onpick: (v: T) => void, ...more: (Node | null)[]): HTMLDetailsElement {
+  const nameOf = (v: T) => options.find(([o]) => o === v)?.[1] ?? "";
+  const box: HTMLDetailsElement = row(label, nameOf(value), choices<T>(name, options, value, (v) => {
+    box.querySelector("em")!.textContent = nameOf(v);
+    onpick(v);
+  }), ...more);
+  return box;
+}
+
+const group = (title: string, ...rows: (Node | null)[]) =>
+  [h("h2", { class: "group-title" }, title), h("div", { class: "group" }, ...rows.filter((n): n is Node => !!n))];
 
 export async function renderSettings(): Promise<HTMLElement[]> {
   const root = h("div", {});
   const draw = () => {
     const current = activeProfile();
+    const motion: HTMLButtonElement = button("", () => {
+      state.motion = !state.motion;
+      motion.setAttribute("aria-checked", String(state.motion));
+      save();
+      backdrop();
+    }, "switch");
+    motion.setAttribute("role", "switch");
+    motion.setAttribute("aria-label", "배경 움직임");
+    motion.setAttribute("aria-checked", String(state.motion));
+
+    const family = state.profiles.map((p) => {
+      const box = row(p.name, p.id === current?.id ? "보는 중" : "",
+        h("div", { class: "actions" },
+          p.id === current?.id ? null : button("이 사람 보기", () => {
+            state.activeId = p.id;
+            save();
+            dispatchEvent(new Event("redraw"));
+          }, "btn secondary"),
+          button("고치기", () => edit(p.id), "btn secondary"),
+          button("지우기", () => {
+            if (!confirm(`${p.name}님의 정보를 지울까요?`)) return;
+            state.profiles = state.profiles.filter((x) => x.id !== p.id);
+            delete state.diary[p.id];
+            if (state.activeId === p.id) state.activeId = state.profiles[0]?.id ?? null;
+            save();
+            if (state.profiles.length) dispatchEvent(new Event("redraw"));
+            else dispatchEvent(new Event("profiles-empty"));
+          }, "btn secondary")));
+      const name = box.querySelector("summary span")!;
+      name.append(h("small", {}, `${p.calendar === "lunar" ? "음력" : "양력"} ${p.year}.${p.month}.${p.day}`));
+      const mark = h("b", { class: "avatar" }, [...p.name][0] ?? "");
+      mark.setAttribute("aria-hidden", "true");
+      name.before(mark);
+      return box;
+    });
+
     root.replaceChildren(
-      card("오늘 화면",
-        choices<typeof state.view>("오늘 화면", [["simple", "간단히"], ["detail", "자세히"]], state.view, (v) => {
+      ...group("가족", ...family, button("＋ 가족 추가", () => edit(null), "row add")),
+      ...group("보기 편하게",
+        h("div", { class: "row-body open" }, h("p", { class: "label" }, "글자 크기"),
+          segmented<typeof state.textSize>("글자 크기", [["normal", "보통"], ["large", "크게"], ["xlarge", "아주 크게"]], state.textSize, (v) => {
+            state.textSize = v;
+            save();
+            applyAppearance();
+          })),
+        pickRow<typeof state.view>("오늘 화면", "오늘 화면", [["simple", "간단히"], ["detail", "자세히"]], state.view, (v) => {
           state.view = v;
           save();
-        }),
-        h("p", { class: "note" }, "간단히: 점수, 할 일, 일주일, 영역 한 줄. 자세히: 모든 내용.")),
-      card("보기 편하게",
-        h("p", { class: "label" }, "글자 크기"),
-        choices<typeof state.textSize>("글자 크기", [["normal", "보통"], ["large", "크게"], ["xlarge", "아주 크게"]], state.textSize, (v) => {
-          state.textSize = v;
-          save();
-          applyAppearance();
-        }),
-        h("p", { class: "label" }, "배경 화면"),
-        choices<typeof state.scene>("배경 화면", SCENES, sceneOf(state.scene), (v) => {
+        }, h("p", { class: "note" }, "간단히: 점수, 할 일, 일주일, 영역 한 줄. 자세히: 모든 내용.")),
+        pickRow<typeof state.scene>("배경 화면", "배경 화면", SCENES, sceneOf(state.scene), (v) => {
           state.scene = v;
           save();
           backdrop();
         }),
-        h("p", { class: "label" }, "배경 움직임"),
-        choices<number>("배경 움직임", [[1, "켜기"], [0, "끄기"]], state.motion ? 1 : 0, (v) => {
-          state.motion = v === 1;
-          save();
-          backdrop();
-        }),
-        h("p", { class: "label" }, "읽어 주는 빠르기"),
-        choices<number>("읽기 속도", [[0.7, "천천히"], [0.85, "보통"], [1.05, "빠르게"]], state.speechRate, (v) => {
+        h("div", { class: "row plain" }, h("span", {}, "배경 움직임"), motion),
+        pickRow<number>("읽어 주는 빠르기", "읽기 속도", [[0.7, "천천히"], [0.85, "보통"], [1.05, "빠르게"]], state.speechRate, (v) => {
           state.speechRate = v;
           save();
-        }),
-        speakButton(() => "이 빠르기로 읽어 드립니다."),
-        h("p", { class: "label" }, "시작 화면"),
-        choices<number>("시작 화면", [[1, "하루 한 번"], [0, "보지 않기"]], state.showStart ? 1 : 0, (v) => {
-          state.showStart = v === 1;
-          save();
-        })),
-      card("가족 정보",
-        ...state.profiles.map((p) => h("div", { class: "person" },
-          h("strong", {}, p.name),
-          h("p", {}, `${p.calendar === "lunar" ? "음력" : "양력"} ${p.year}.${p.month}.${p.day}`),
-          h("div", { class: "actions" },
-            button(p.id === current?.id ? "✔ 보는 중" : "이 사람 보기", () => {
-              state.activeId = p.id;
-              save();
-              draw();
-            }, p.id === current?.id ? "btn" : "btn secondary"),
-            button("고치기", () => edit(p.id), "btn secondary"),
-            button("지우기", () => {
-              if (!confirm(`${p.name}님의 정보를 지울까요?`)) return;
-              state.profiles = state.profiles.filter((x) => x.id !== p.id);
-              delete state.diary[p.id];
-              if (state.activeId === p.id) state.activeId = state.profiles[0]?.id ?? null;
-              save();
-              if (state.profiles.length) draw();
-              else dispatchEvent(new Event("profiles-empty"));
-            }, "btn secondary")))),
-        button("＋ 가족 추가", () => edit(null), "btn big")),
-      backupCard(draw),
-      card("앱 알려주기",
-        kakaoApp(),
-        withIcon(button("문자로 보내기", smsApp, "btn big"), "share"),
-        button("다른 방법으로 공유", () => void shareApp(), "btn big secondary")),
-      card("처음 화면·설치",
-        button("처음 화면 보기", () => dispatchEvent(new Event("show-landing")), "btn big secondary"),
-        installBox()));
+        }, speakButton(() => "이 빠르기로 읽어 드립니다."))),
+      ...group("관리",
+        row("백업·옮기기", "", ...backupBody(() => dispatchEvent(new Event("redraw")))),
+        row("휴대폰에 설치하기", "", installBox() ?? h("p", {}, "이미 설치한 앱으로 보고 있어요.")),
+        row("앱 알려주기", "",
+          kakaoApp(),
+          withIcon(button("문자로 보내기", smsApp, "btn big secondary"), "share"),
+          button("다른 방법으로 공유", () => void shareApp(), "btn big secondary")),
+        button("처음 화면 보기", () => dispatchEvent(new Event("show-landing")), "row"),
+        row("앱 정보·개인정보", `버전 ${VERSION}`, ...about())));
   };
   const edit = (id: string | null) => {
     root.replaceChildren(

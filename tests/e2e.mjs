@@ -81,6 +81,8 @@ try {
   await noSideScroll("영역 바로가기");
 
   await tab("운세");
+  await must("이번 주 흐름");
+  await page.getByRole("button", { name: "이번 달", exact: true }).click();
   await must("점수 흐름");
   await shot("3-reading");
   for (const name of ["주간", "이번 달", "올해", "평생", "내 사주"]) {
@@ -150,7 +152,7 @@ try {
   await must("주의할 점");
   await shot("8-match");
   await tab("오늘");
-  await page.getByRole("button", { name: "순자", exact: true }).click();
+  await page.getByLabel("누구의 운세").selectOption({ label: "순자님" });
   await page.locator(".sky", { hasText: "순자님" }).waitFor({ timeout: 60000 });
   await must("가족 한눈에");
   await must("오늘 안부 보내기");
@@ -164,6 +166,7 @@ try {
 
   // 백업 → 가져오기, 엉뚱한 파일 거절
   await tab("설정");
+  await page.getByText("백업·옮기기").click();
   const [backup] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "파일로 저장" }).click()]);
   await backup.saveAs(`${shots}/backup.json`);
   const input = page.locator('input[type="file"]');
@@ -180,6 +183,7 @@ try {
 
   await tab("설정");
   await page.getByRole("button", { name: "아주 크게" }).click();
+  await page.getByText("배경 화면").click();
   for (const name of ["바다와 등대", "신비한 밤하늘"]) {
     await page.getByRole("button", { name }).click();
     await page.waitForFunction(() => [...document.querySelectorAll("#bg img")].every((i) => i.complete && i.naturalWidth > 0));
@@ -202,12 +206,17 @@ try {
   t = Date.now();
   await page.goto(url + "#today");
   await page.reload();
+  // 다시 열면 늘 로고 화면부터 나온다.
+  await page.getByRole("img", { name: "하루빛 로고" }).waitFor();
+  await page.getByRole("button", { name: "시작하기" }).click();
   await page.locator(".sky", { hasText: "순자님" }).waitFor({ timeout: 60000 });
   console.log(`오프라인 다시 열기 ${Date.now() - t}ms`);
 
   await tab("설정");
-  await page.getByRole("button", { name: "지우기" }).first().click();
-  await page.getByRole("button", { name: "지우기" }).first().click();
+  for (let i = 0; i < 2; i++) {
+    await page.locator("details.row summary").first().click();
+    await page.getByRole("button", { name: "지우기" }).first().click();
+  }
   await must("태어난 날을 알려주세요");
 } catch (e) {
   errors.push(e.message);

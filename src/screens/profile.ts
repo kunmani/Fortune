@@ -1,3 +1,4 @@
+import { icon } from "../icons";
 import { chartFor } from "../chart";
 import { localDate, newId, save, state, type Profile } from "../store";
 import { button, card, choices, field, h, select, toast } from "../ui";
@@ -86,5 +87,5 @@ export function profileForm(existing: Profile | null, done: () => void): HTMLEle
     exactField,
     field("태어난 곳", select([...new Set([...CITIES, p.city])].map((c) => [c, c]), p.city, (v) => (p.city = v))),
     submit,
-    h("p", { class: "note" }, "🔒 입력한 정보는 이 휴대폰에만 저장되고 밖으로 보내지 않습니다."));
+    h("p", { class: "note" }, icon("lock"), " 입력한 정보는 이 휴대폰에만 저장되고 밖으로 보내지 않습니다."));
 }

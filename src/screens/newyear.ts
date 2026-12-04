@@ -35,7 +35,7 @@ export async function newYearView(): Promise<HTMLElement[]> {
       h("p", {}, h("b", {}, "1~6월: "), `${half(0)}점 · ${softLevel(half(0))}`),
       h("p", {}, h("b", {}, "7~12월: "), `${half(6)}점 · ${softLevel(half(6))}`)),
     card("열두 달 한눈에",
-      barChart(months.map((m) => ({ label: String(m.month), value: m.score, current: false, text: `${m.month}월 ${m.score}점 ${m.level}` }))),
+      barChart(months.map((m) => ({ label: String(m.month), value: m.score, current: false, text: `${m.month}월 ${m.score}점 ${m.level}`, detail: [m.reading.summary, m.reading.advice] }))),
       h("p", {}, h("b", {}, "힘이 실리는 달: "), list(y.highlights.best_months)),
       h("p", {}, h("b", {}, "천천히 갈 달: "), list(y.highlights.caution_months))),
     card("달마다 자세히", ...months.map((m) =>

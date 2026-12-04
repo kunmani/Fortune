@@ -2,6 +2,7 @@ import "pretendard/dist/web/variable/pretendardvariable.css";
 import "./style.css";
 import { backdrop, mini, onScroll } from "./backdrop";
 import { icon } from "./icons";
+import { logo } from "./logo";
 import { renderCalendar } from "./screens/calendar";
 import { profileForm } from "./screens/profile";
 import { renderReading } from "./screens/reading";
@@ -9,8 +10,8 @@ import { applyAppearance, renderSettings } from "./screens/settings";
 import { renderFun } from "./screens/fun";
 import { landing } from "./screens/landing";
 import { renderToday } from "./screens/today";
-import { activeProfile, localDate, save, state } from "./store";
-import { button, h, stopSpeaking } from "./ui";
+import { activeProfile, localDate, state } from "./store";
+import { button, h, stopSpeaking, whoPicker } from "./ui";
 
 const ROUTES = {
   today: { icon: "today" as const, label: "오늘", title: "오늘의 운세", render: renderToday },
@@ -44,19 +45,17 @@ async function show(): Promise<void> {
   mini.replaceChildren();
   mini.classList.remove("show");
 
-  // 시작 화면은 처음이거나, 켜 둔 설정에서 그날 처음 열 때만 보여준다.
-  if (revisit || (!started && (!activeProfile() || (state.showStart && state.startSeen !== shownDate)))) {
+  // 앱을 열 때마다 로고가 있는 시작 화면부터 보여준다.
+  if (revisit || !started) {
     tabs.hidden = true;
     app.replaceChildren(landing(() => {
       started = true;
-      state.startSeen = localDate();
-      save();
       // 설정에서 다시 본 처음 화면은 오늘 화면으로 이어진다.
       if (revisit) {
         revisit = false;
         location.hash = "#today";
       } else void show();
-    }));
+    }, !revisit && !!activeProfile()));
     onScroll();
     return;
   }
@@ -65,7 +64,10 @@ async function show(): Promise<void> {
 
   if (!activeProfile()) {
     tabs.hidden = true;
-    app.replaceChildren(h("h1", {}, "반갑습니다 🙏"), profileForm(null, () => {
+    app.replaceChildren(h("header", { class: "welcome" },
+      logo(state.motion),
+      h("h1", {}, "반갑습니다"),
+      h("p", {}, "당신의 하루를 밝힐 첫걸음이에요")), profileForm(null, () => {
       location.hash = "#today";
       void show();
     }));
@@ -73,7 +75,7 @@ async function show(): Promise<void> {
   }
   const key = route();
   const { title, render } = ROUTES[key];
-  const heading = h("h1", {}, title);
+  const heading = h("header", { class: "appbar" }, h("h1", {}, title), whoPicker());
   tabs.hidden = false;
   tabs.replaceChildren(...(Object.keys(ROUTES) as Route[]).map((k) => {
     const a = h("a", { href: `#${k}` }, icon(ROUTES[k].icon), ROUTES[k].label);
@@ -110,5 +112,16 @@ addEventListener("profiles-empty", () => void show());
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden && state.profiles.length && shownDate !== localDate()) void show();
 });
-if (import.meta.env.PROD && "serviceWorker" in navigator) void navigator.serviceWorker.register("./sw.js");
+// 새 버전 안내: 새 서비스워커가 자리를 잡으면 눌러서 바꿀 수 있게 알린다.
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  const sw = navigator.serviceWorker;
+  let had = !!sw.controller; // 처음 설치할 때는 알리지 않는다.
+  sw.addEventListener("controllerchange", () => {
+    if (had && !document.querySelector(".update")) document.body.append(button("새 내용이 있어요 · 눌러서 바꾸기", () => location.reload(), "btn update"));
+    had = true;
+  });
+  void sw.register("./sw.js").then((reg) => document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) void reg.update().catch(() => {});
+  }));
+}
 void show();

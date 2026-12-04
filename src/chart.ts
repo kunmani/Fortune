@@ -1,11 +1,11 @@
 import { call } from "./engine";
-import { bandOf, DAY_TEXT, homeReading, softFace, softLevel } from "./text";
+import { dayLine, homeReading, softLevel } from "./text";
 import { localDate, type Profile } from "./store";
 
 export type Area = { key: string; label: string; shipsin: string; summary: string; advice: string; caution: string };
 export type Factor = { label: string; impact: number };
 export type Period = { areas: Area[]; advanced: { score: number; level: string; factors: Factor[]; areas: { key: string; score: number }[] } };
-type Rating = { grade: string; tone_label: string; tone_emoji: string; score: number };
+type Rating = { grade: string; tone_label: string; score: number };
 export type DayRow = Rating & { date: string; weekday: string; summary: string; purposes: Record<string, Rating> };
 export type Chart = {
   disclaimer: string;
@@ -38,12 +38,13 @@ function homely(chart: Chart): Chart {
   for (const area of chart.life_un.areas) Object.assign(area, homeReading(area.key, area.shipsin, null, seed));
   for (const stage of chart.life_un.daewoon_story) Object.assign(stage, homeReading("overall", stage.shipsin, null, seed));
   for (const day of [...chart.week_un.days, ...chart.month_calendar.days]) {
-    day.summary = DAY_TEXT[bandOf(day.score)];
+    day.summary = dayLine(day.score, day.date);
     for (const rating of [day, ...Object.values(day.purposes ?? {})]) {
       rating.tone_label = softLevel(rating.score);
-      rating.tone_emoji = softFace(rating.score);
     }
   }
+  // 엔진 문장 앞의 이모지는 앱의 선 아이콘과 어울리지 않아 뺀다.
+  chart.ohaeng_balance.tips = chart.ohaeng_balance.tips.map((t) => t.replace(/^[^가-힣A-Za-z0-9]+/, ""));
   for (const month of chart.year_un.months) month.level = softLevel(month.score);
   return chart;
 }

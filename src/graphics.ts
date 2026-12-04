@@ -1,23 +1,37 @@
 /** 점수 고리·막대 그래프. 값은 색만이 아니라 글자로도 보여준다. */
+import { band } from "./facts";
 import { h } from "./ui";
 
 export function scoreRing(score: number): HTMLElement {
-  const ring = h("div", { class: "ring" }, h("strong", {}, String(score)), h("span", {}, "점"));
+  const ring = h("div", { class: `ring ${band(score)}` }, h("strong", {}, String(score)), h("span", {}, "점"));
   ring.style.setProperty("--score", String(score));
   return ring;
 }
 
-export function barChart(items: { label: string; value: number; current: boolean; text: string }[]): HTMLElement {
+/** 누른 막대의 설명을 크게 보여주는 칸 */
+export function chartNote(hint: string): { box: HTMLElement; show: (title: string, ...lines: string[]) => void } {
+  const box = h("div", { class: "chart-note" }, h("p", {}, hint));
+  box.setAttribute("aria-live", "polite");
+  return { box, show: (title, ...lines) => box.replaceChildren(h("strong", {}, title), ...lines.map((line) => h("p", {}, line))) };
+}
+
+export function barChart(items: { label: string; value: number; current: boolean; text: string; detail: string[] }[]): HTMLElement {
+  const note = chartNote("막대를 누르면 설명이 나와요.");
+  const picks: HTMLButtonElement[] = [];
   const list = h("ol", { class: "bars" }, ...items.map((item) => {
-    const bar = h("i", {});
+    const bar = h("i", { class: band(item.value) });
     bar.style.height = `${item.value}%`;
-    const row = h("li", { class: item.current ? "current" : "" },
-      h("b", {}, String(item.value)), h("span", { class: "track" }, bar), h("small", {}, item.label));
-    row.setAttribute("aria-label", item.text + (item.current ? " (지금)" : ""));
-    return row;
+    const pick: HTMLButtonElement = h("button", { type: "button", onclick: () => {
+      for (const other of picks) other.setAttribute("aria-pressed", String(other === pick));
+      note.show(item.text, ...item.detail);
+    } }, h("b", {}, String(item.value)), h("span", { class: "track" }, bar), h("small", {}, item.label));
+    pick.setAttribute("aria-label", item.text + (item.current ? " (지금)" : ""));
+    pick.setAttribute("aria-pressed", "false");
+    picks.push(pick);
+    return h("li", { class: item.current ? "current" : "" }, pick);
   }));
   list.style.setProperty("--count", String(items.length));
-  return list;
+  return h("div", {}, list, note.box);
 }
 
 export function elementBars(items: { element: string; count: number }[]): HTMLElement {

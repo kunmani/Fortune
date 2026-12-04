@@ -2,8 +2,7 @@ import { chartFor, homeAreas, type Area, type DayRow, type Factor } from "../cha
 import { backdrop, mini } from "../backdrop";
 import { diaryCard } from "../diary";
 import { band, fact, monthDay, purposeFacts } from "../facts";
-import { WEATHER_NAME, weatherOf } from "../scenery";
-import { daytime, GREETING } from "../sky";
+import { weatherOf } from "../scenery";
 import { scoreRing } from "../graphics";
 import { icon, withIcon, type IconName } from "../icons";
 import { sendCard } from "../card-image";
@@ -14,7 +13,7 @@ import { activeProfile, localDate, save, state, type Profile } from "../store";
 import { bandOf, FACTOR_NAMES, factorText, softLevel } from "../text";
 import { openNewYear } from "./fun";
 import { reportYear } from "./newyear";
-import { button, card, choices, h, speakButton } from "../ui";
+import { button, card, h, speakButton, whoPicker } from "../ui";
 
 /** 이름 뒤에 받침에 맞는 조사: 영순이가 / 순자가 */
 const subject = (name: string): string => {
@@ -60,9 +59,7 @@ function glance(areas: Area[], scores: { key: string; score: number }[]): HTMLEl
     tile.append(ring, h("strong", {}, a.label), h("small", {}, softLevel(score)));
     return tile;
   });
-  const legend = h("div", { class: "legend" }, ...([[80, "80↑ 아주 좋음"], [70, "70↑ 좋음"], [54, "54↑ 편안함"], [43, "43↑ 차분히"], [0, "쉬어가기"]] as const)
-    .map(([score, text]) => h("span", { class: band(score) }, text)));
-  return h("nav", { class: "five", ariaLabel: "영역별 한눈에 보기" }, ...tiles, legend);
+  return h("nav", { class: "five", ariaLabel: "영역별 한눈에 보기" }, ...tiles);
 }
 
 /** 「왜 이 점수일까」 — 더하고 뺀 항목을 그대로 보여준다. */
@@ -88,19 +85,8 @@ export const readingText = (title: string, head: string, areas: Area[]): string 
 
 type Season = { kind: string; name: string; date: string; dday: number };
 
-/** 가족이 둘 이상이면 오늘 화면에서 바로 바꾼다. */
-function familyPicker(): HTMLElement | null {
-  if (state.profiles.length < 2) return null;
-  return choices("누구의 운세", state.profiles.map((p): [string, string] => [p.id, p.name]), activeProfile()!.id, (id) => {
-    state.activeId = id;
-    save();
-    dispatchEvent(new Event("redraw"));
-  });
-}
-
 type Lunar = { date: string; lunar_month: number; lunar_day: number; sonless: boolean };
-const SKY_ICON = { clear: "☀️", cloud: "⛅", rain: "🌧️" };
-const skyIcon = (score: number) => SKY_ICON[score >= 70 ? "clear" : score >= 54 ? "cloud" : "rain"];
+export const skyIcon = (score: number): SVGElement => icon(score >= 70 ? "clear" : score >= 54 ? "cloud" : "rain");
 
 /** 오늘 앞뒤의 날들: 이번 달과 다음 달 (1일에는 어제를 위해 지난달도). */
 async function around(profile: Profile, today: string): Promise<{ days: DayRow[]; moons: Lunar[]; i: number }> {
@@ -154,7 +140,8 @@ async function extraCards(days: DayRow[], moons: Lunar[], i: number, me: Profile
   if (state.profiles.length < 2) return [calendar, picks];
   const family = await Promise.all(state.profiles.map(async (p) => ({ p, score: (await chartFor(p)).today_un.advanced.score })));
   const together = card("가족 한눈에", h("div", { class: "facts three" }, ...family.map(({ p, score }) => {
-    const box = fact(`${p.name} ${skyIcon(score)}`, `${score}점`, "", p.id === me.id);
+    const box = fact(p.name, `${score}점`, "", p.id === me.id);
+    box.prepend(skyIcon(score));
     box.classList.add(band(score));
     box.append(h("em", {}, softLevel(score)));
     return box;
@@ -197,20 +184,8 @@ export async function renderToday(): Promise<HTMLElement[]> {
   backdrop(weather);
   const big = state.textSize === "xlarge";
   const five = glance(t.areas, t.advanced.areas);
-  const head = h("section", { class: "sky" },
-    h("div", { class: "sky-top" }, h("p", { class: "brand" }, "하루빛"), h("p", { class: "who" }, `${profile.name}님`)),
-    h("p", { class: "hello" }, `${GREETING[daytime()]}, ${profile.name}님`),
-    h("p", { class: "date" }, dateText),
-    h("p", { class: "big-score" }, String(Math.round(t.advanced.score)), h("small", {}, "점")),
-    h("p", { class: "level" }, t.advanced.level),
-    h("p", { class: "sky-note" }, `오늘의 운세 하늘 · ${WEATHER_NAME[weather]}`),
-    h("div", { class: "sky-space" }),
-    // 아주 큰 글자에서는 다섯 영역을 아래에 큰 목록으로 보여준다.
-    big ? null : five,
-    h("div", { class: "glass quote" }, h("h2", {}, "오늘의 한마디"), h("p", {}, overall.summary)));
   const good = card("오늘 하기 좋은 일", purposeFacts(days[i],
     fact("이사·집수리", moons[i].sonless ? "◎ 손 없는 날" : "△ 손 있는 날", "", moons[i].sonless)));
-  const read = h("div", { class: "actions" }, speakButton(text));
   // 보내는 방법은 「보내기」를 눌렀을 때만 펼친다.
   const ways = h("div", { class: "card send-ways", hidden: true },
     kakaoShare(() => ({
@@ -225,7 +200,17 @@ export async function renderToday(): Promise<HTMLElement[]> {
     if (!ways.hidden) ways.scrollIntoView({ block: "nearest" });
   }, "btn secondary"), "share");
   send.setAttribute("aria-expanded", "false");
-  const buttons = h("div", { class: "actions" }, big ? null : speakButton(text), send);
+  const lunar = `음력 ${moons[i].lunar_month}월 ${moons[i].lunar_day}일`;
+  const head = h("section", { class: "sky" },
+    h("div", { class: "sky-top" }, h("p", { class: "brand" }, "하루빛"), whoPicker()),
+    h("p", { class: "date" }, `${dateText} · ${lunar}`),
+    h("p", { class: "big-score" }, String(Math.round(t.advanced.score)), h("small", {}, "점")),
+    h("p", { class: "level" }, t.advanced.level),
+    h("div", { class: "sky-space" }),
+    // 아주 큰 글자에서는 다섯 영역을 아래에 큰 목록으로 보여준다.
+    big ? null : five,
+    h("div", { class: "glass quote" }, h("h2", {}, "오늘의 한마디"), h("p", {}, overall.summary),
+      h("div", { class: "actions" }, speakButton(text), send)));
   const week = weekCard(days, i);
   const areas = full ? areaCards(t.areas) : [];
   const brief = full ? null : briefCard(t.areas, t.advanced.areas);
@@ -251,15 +236,11 @@ export async function renderToday(): Promise<HTMLElement[]> {
   ] : [];
   return [
     head,
-    familyPicker(),
     newYearLink(),
-    // 아주 큰 글자에서는 읽어 주기 버튼을 위에 둔다.
-    big ? read : null,
+    ways,
     big ? five : null,
     good,
     card("오늘 하면 좋은 것", advice(overall.advice), h("p", { class: "careful" }, h("b", {}, "조심 "), overall.caution)),
-    buttons,
-    ways,
     week,
     brief,
     ...detail,

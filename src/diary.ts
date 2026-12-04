@@ -2,7 +2,7 @@
 import { localDate, save, state, type Mood, type Profile } from "./store";
 import { button, card, h, toast } from "./ui";
 
-export const MOODS: Record<Mood, string> = { good: "😊 좋았어요", soso: "🙂 보통", hard: "😮‍💨 힘들었어요" };
+export const MOODS: Record<Mood, string> = { good: "좋았어요", soso: "보통", hard: "힘들었어요" };
 
 export function diaryCard(profile: Profile, score: number): HTMLElement {
   const book = (state.diary[profile.id] ??= {});

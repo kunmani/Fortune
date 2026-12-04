@@ -2,6 +2,7 @@
  * 카카오톡 공유. 앱 키가 없으면 버튼이 나오지 않는다.
  * 보내는 내용(제목·설명)은 카카오를 거치므로 생년월일 같은 정보는 넣지 않는다.
  */
+import { withIcon } from "./icons";
 import { share } from "./share";
 import { button, h, tile } from "./ui";
 
@@ -62,7 +63,7 @@ export function kakaoShare(message: () => KakaoMessage, note = true): HTMLElemen
   if (!KEY) return null;
   load();
   return h("div", { class: "kakao" },
-    button("💬 카카오톡으로 보내기", () => send(message()), "btn big kakao-btn"),
+    withIcon(button("카카오톡으로 보내기", () => send(message()), "btn big kakao-btn"), "chat"),
     note ? h("p", { class: "note" }, "보내는 내용은 카카오를 거칩니다. 생년월일은 보내지 않아요.") : null);
 }
 

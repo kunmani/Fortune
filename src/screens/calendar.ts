@@ -52,7 +52,7 @@ async function monthCard(): Promise<HTMLElement> {
         h("li", {},
           h("strong", {}, `${Number(d.date.slice(5, 7))}월 ${Number(d.date.slice(8))}일 (${d.weekday})`),
           h("span", { class: "dday" }, `${r.score}점`),
-          h("p", {}, `${r.tone_emoji} ${r.tone_label}${rows.length > 1 && r.score === best ? " · 후보 중 가장 좋아요" : ""}`),
+          h("p", {}, `${r.tone_label}${rows.length > 1 && r.score === best ? " · 후보 중 가장 좋아요" : ""}`),
           button("빼기", () => { candidates = candidates.filter((x) => x.date !== d.date); showCompare(); }, "btn link")))),
     ] : []));
   };
@@ -66,7 +66,7 @@ async function monthCard(): Promise<HTMLElement> {
     const rating = d.purposes[purpose] ?? d;
     detail.replaceChildren(
       h("h3", {}, `${month}월 ${i + 1}일 (${d.weekday}) · 음력 ${l.lunar_month}월 ${l.lunar_day}일`),
-      h("p", {}, `${rating.tone_emoji} ${rating.tone_label} (${rating.score}점)${l.sonless ? " · 🏠 손 없는 날" : ""}`),
+      h("p", {}, `${rating.tone_label} (${rating.score}점)${l.sonless ? " · 손 없는 날" : ""}`),
       h("p", {}, d.summary),
       purposeFacts(d),
       button("비교에 담기", () => {

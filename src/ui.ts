@@ -1,7 +1,7 @@
 /** 화면 조각 — 사용자 입력은 항상 글자(textContent)로만 넣는다. */
 import { icon, withIcon, type IconName } from "./icons";
 import { share } from "./share";
-import { state } from "./store";
+import { save, state } from "./store";
 
 type Child = Node | string | null | undefined | false;
 
@@ -52,6 +52,33 @@ export function choices<T extends string | number>(
   });
   group.append(...buttons);
   return group;
+}
+
+/** 여러 칸이 한 줄로 붙은 선택 막대 */
+export function segmented<T extends string | number>(label: string, options: [T, string][], value: T, onpick: (v: T) => void): HTMLElement {
+  const group = choices(label, options, value, onpick);
+  group.classList.add("seg");
+  return group;
+}
+
+/** 위쪽 막대의 「○○님」 — 누르면 다른 가족으로 바꾸거나 가족 관리로 간다. */
+export function whoPicker(): HTMLSelectElement | null {
+  const current = state.profiles.find((p) => p.id === state.activeId) ?? state.profiles[0];
+  if (!current) return null;
+  const manage = "+";
+  const el = select([...state.profiles.map((p): [string, string] => [p.id, `${p.name}님`]), [manage, "가족 추가·관리"]], current.id, (id) => {
+    if (id === manage) {
+      el.value = current.id;
+      location.hash = "#settings";
+      return;
+    }
+    state.activeId = id;
+    save();
+    dispatchEvent(new Event("redraw"));
+  });
+  el.className = "who";
+  el.setAttribute("aria-label", "누구의 운세");
+  return el;
 }
 
 export function select(options: [string, string][], value: string, onchange: (v: string) => void): HTMLSelectElement {

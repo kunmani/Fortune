@@ -1,5 +1,6 @@
 /** 「휴대폰에 설치하기」 — 기종과 브라우저를 알아보고, 할 수 있는 방법을 알려 준다. */
 import { share } from "./share";
+import { withIcon } from "./icons";
 import { button, h, tile } from "./ui";
 
 type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
@@ -93,10 +94,10 @@ export function installBox(compact = false): HTMLElement | null {
     show(h("p", {}, "휴대폰에서 이 주소를 열어 설치해 주세요."), h("p", {}, appUrl()));
   };
   status.hidden = compact;
-  const main = compact ? tile("phone", "설치하기", "휴대폰에 설치하기", () => void press()) : button("📲 휴대폰에 설치하기", () => void press(), "btn big ghost");
+  const main = compact ? tile("phone", "설치하기", "휴대폰에 설치하기", () => void press()) : withIcon(button("휴대폰에 설치하기", () => void press(), "btn big secondary"), "phone");
 
   refresh = () => {
-    status.textContent = marked() ? "✅ 이미 설치했어요. 홈 화면의 하루빛을 눌러 여세요."
+    status.textContent = marked() ? "이미 설치했어요. 홈 화면의 하루빛을 눌러 여세요."
       : !isSecureContext ? "지금 주소(http)에서는 설치할 수 없어요."
       : inApp ? `${name} · 앱 안의 화면이라 바로 설치할 수 없어요. 누르면 브라우저로 엽니다.`
       : installEvent ? `${name} · 바로 설치할 수 있어요.`

@@ -37,9 +37,6 @@ export type State = {
   view: "simple" | "detail";
   /** 배경 움직임 */
   motion: boolean;
-  /** 시작 화면: 마지막으로 지나간 날짜와 보기 여부 */
-  startSeen: string;
-  showStart: boolean;
   /** 오늘 뽑은 타로: "장수:주제" → 카드 */
   draws: { date: string; byKey: Record<string, TarotCard[]> };
   diary: Diary;
@@ -55,8 +52,6 @@ const DEFAULTS: State = {
   scene: "mountain",
   view: "simple",
   motion: true,
-  startSeen: "",
-  showStart: true,
   draws: { date: "", byKey: {} },
   diary: {},
 };
