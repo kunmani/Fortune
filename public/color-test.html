@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="only dark">
+<title>색 시험</title>
+<style>
+  :root { color-scheme: only dark; }
+  body { margin: 0; padding: 12px; background: #101a34; color: #fff; font: 15px system-ui, sans-serif; }
+  .row { display: flex; align-items: center; gap: 8px; margin: 10px 0; }
+  .row > b { width: 7.5em; flex: none; }
+  .row div.s, .row img, .row canvas, .row svg { width: 34px; height: 56px; }
+  p { font-size: 12px; word-break: break-all; }
+  a { color: #8fc6ff; }
+</style>
+</head>
+<body>
+<a href="./">← 앱으로 돌아가기</a>
+<p>아래 막대는 모두 같은 색(파랑·초록·노랑·주황·흰색)입니다. 이 화면을 <strong>캡처해서 보내 주세요.</strong></p>
+<div id="rows"></div>
+<p id="info"></p>
+<script>
+const colors = ["#69c3ff", "#5fe3a1", "#f5cd62", "#ffa75c", "#ffffff"];
+const el = (tag, css) => { const e = document.createElement(tag); if (css) e.style.cssText = css; return e; };
+const svg = (c) => `<svg xmlns="http://www.w3.org/2000/svg" width="34" height="56"><rect width="34" height="56" fill="${c}"/></svg>`;
+const draw = (c, w, h) => { const k = el("canvas"); k.width = w; k.height = h; const g = k.getContext("2d"); g.fillStyle = c; g.fillRect(0, 0, w, h); return k; };
+const img = (src) => { const i = el("img"); i.src = src; i.alt = ""; return i; };
+const ways = {
+  "1 바탕색": (c) => { const d = el("div", `background:${c}`); d.className = "s"; return d; },
+  "2 그라데이션": (c) => { const d = el("div", `background-image:linear-gradient(${c},${c})`); d.className = "s"; return d; },
+  "3 SVG": (c) => { const t = el("template"); t.innerHTML = svg(c); return t.content.firstChild; },
+  "4 SVG 그림": (c) => img("data:image/svg+xml," + encodeURIComponent(svg(c))),
+  "5 PNG 작은": (c) => img(draw(c, 34, 56).toDataURL()),
+  "6 PNG 큰": (c) => img(draw(c, 680, 1120).toDataURL()),
+  "7 캔버스": (c) => draw(c, 34, 56),
+  "8 글자": (c) => { const d = el("div", `color:${c};font:900 40px/56px sans-serif;text-align:center`); d.className = "s"; d.textContent = "■"; return d; },
+};
+for (const [name, make] of Object.entries(ways)) {
+  const row = el("div"); row.className = "row";
+  const b = el("b"); b.textContent = name;
+  row.append(b, ...colors.map(make));
+  document.getElementById("rows").append(row);
+}
+const on = (q) => (matchMedia(q).matches ? "예" : "아니오");
+document.getElementById("info").textContent =
+  `어두운 화면 선호: ${on("(prefers-color-scheme: dark)")} · 고대비: ${on("(forced-colors: active)")} · 설치 앱: ${on("(display-mode: standalone)")} · ${navigator.userAgent}`;
+</script>
+</body>
+</html>
