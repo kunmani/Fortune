@@ -72,7 +72,7 @@ export async function sendCard(data: CardData): Promise<void> {
 }
 
 /** 그림을 공유 창으로 보내고, 안 되는 휴대폰에서는 저장한다. */
-export async function sendImage(blob: Blob, name: string): Promise<void> {
+async function sendImage(blob: Blob, name: string): Promise<void> {
   try {
     const file = new File([blob], name, { type: "image/png" });
     if (navigator.canShare?.({ files: [file] })) {

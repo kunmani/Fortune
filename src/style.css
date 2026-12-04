@@ -202,8 +202,6 @@ summary { cursor: pointer; font-weight: 700; padding-top: 0.5rem; }
 .send-ways .btn.big:first-child, .send-ways .kakao:first-child .btn.big { margin-top: 0; }
 .send-ways { scroll-margin: 7rem 0; }
 .send-ways .kakao { margin-bottom: 0; }
-.greeting { display: block; width: 100%; max-width: 22rem; height: auto; margin: 0 auto 0.85rem; border-radius: 1rem; }
-.choices[aria-label="재미 메뉴"] .choice:last-child:nth-child(odd) { grid-column: 1 / -1; }
 #app > .landing { animation: none; }
 .choices[aria-label="재미 메뉴"] { display: grid; grid-template-columns: 1fr 1fr; }
 .choices[aria-label="재미 메뉴"] .choice { flex-direction: column; gap: 0; padding: 0.3rem 0.2rem; border-radius: 1rem; }

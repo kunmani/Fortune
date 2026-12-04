@@ -5,12 +5,11 @@ import { scoreRing } from "../graphics";
 import { activeProfile, state } from "../store";
 import { button, card, choices, field, h, select, shareButton, speakButton, stopSpeaking, toast } from "../ui";
 import { renderTarot } from "./tarot";
-import { greetingView } from "./greeting";
 import { newYearView } from "./newyear";
 
-type Tab = "tarot" | "match" | "zodiac" | "newyear" | "greeting";
+type Tab = "tarot" | "match" | "zodiac" | "newyear";
 let tab: Tab = "tarot";
-const MENU: [Tab, string, string][] = [["tarot", "🃏", "타로"], ["match", "💞", "궁합"], ["zodiac", "🐉", "띠·삼재"], ["newyear", "🌅", "신년 리포트"], ["greeting", "💌", "새해 덕담 카드"]];
+const MENU: [Tab, string, string][] = [["tarot", "🃏", "타로"], ["match", "💞", "궁합"], ["zodiac", "🐉", "띠·삼재"], ["newyear", "🌅", "신년 리포트"]];
 
 /** 다른 화면에서 신년 리포트로 바로 간다. */
 export function openNewYear(): void {
@@ -84,7 +83,7 @@ export async function renderFun(): Promise<HTMLElement[]> {
   const draw = async () => {
     const mine = ++turn;
     try {
-      const nodes = tab === "tarot" ? await renderTarot() : tab === "match" ? matchView() : tab === "zodiac" ? await zodiacView() : tab === "newyear" ? await newYearView() : await greetingView();
+      const nodes = tab === "tarot" ? await renderTarot() : tab === "match" ? matchView() : tab === "zodiac" ? await zodiacView() : await newYearView();
       if (mine === turn) content.replaceChildren(...nodes);
     } catch (error) {
       if (mine === turn) content.replaceChildren(h("p", { class: "error" }, (error as Error).message));
