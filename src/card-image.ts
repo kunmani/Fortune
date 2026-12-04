@@ -67,11 +67,16 @@ export async function sendCard(data: CardData): Promise<void> {
   try {
     const blob = await draw(data);
     const file = new File([blob], "하루빛-오늘의운세.png", { type: "image/png" });
-    if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file] });
-    else {
-      download(blob, file.name);
-      toast("그림을 저장했습니다. 사진첩이나 다운로드에서 보내세요.");
+    if (navigator.canShare?.({ files: [file] })) {
+      try {
+        return await navigator.share({ files: [file] });
+      } catch (error) {
+        // 그림을 만드는 사이에 공유 창을 열 수 없게 된 휴대폰은 저장으로 돌린다.
+        if ((error as Error).name !== "NotAllowedError") throw error;
+      }
     }
+    download(blob, file.name);
+    toast("그림을 저장했습니다. 사진첩이나 다운로드에서 보내세요.");
   } catch (error) {
     if ((error as Error).name !== "AbortError") toast("그림을 보내지 못했습니다.");
   }

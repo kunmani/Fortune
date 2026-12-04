@@ -21,6 +21,15 @@ export function h<K extends keyof HTMLElementTagNameMap>(
 export const button = (label: string, onclick: () => void, cls = "btn") =>
   h("button", { type: "button", class: cls, onclick }, label);
 
+/** 시작 화면의 작은 버튼 — 동그란 그림 아래에 짧은 글자. name은 화면 낭독기가 읽는 전체 이름. */
+export function tile(picture: string, label: string, name: string, onclick: () => void, cls = ""): HTMLButtonElement {
+  const circle = h("span", { class: "tile-picture" }, picture);
+  circle.setAttribute("aria-hidden", "true");
+  const b = h("button", { type: "button", class: `mini-tile ${cls}`, onclick }, circle, label);
+  b.setAttribute("aria-label", name);
+  return b;
+}
+
 export const card = (title: string, ...children: Child[]) => h("section", { class: "card" }, h("h2", {}, title), ...children);
 
 /** 여러 개 중 하나 고르기 — 드롭다운보다 누르기 쉽다. */

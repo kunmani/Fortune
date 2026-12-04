@@ -12,7 +12,23 @@ import { kakaoShare } from "../kakao";
 import { share } from "../share";
 import { activeProfile, localDate, save, state, type Profile } from "../store";
 import { bandOf, FACTOR_NAMES, factorText, softLevel } from "../text";
+import { openNewYear } from "./fun";
+import { reportYear } from "./newyear";
 import { button, card, choices, h, shareButton, speakButton } from "../ui";
+
+/** 이름 뒤에 받침에 맞는 조사: 영순이가 / 순자가 */
+const subject = (name: string): string => {
+  const code = name.charCodeAt(name.length - 1) - 0xac00;
+  if (code < 0 || code > 11171) return `${name}님이`;
+  return code % 28 ? `${name}이가` : `${name}가`;
+};
+
+/** 10월부터 이듬해 2월까지만 보여주는 신년 운세 바로가기 */
+function newYearLink(): HTMLElement | null {
+  const month = new Date().getMonth();
+  if (month >= 2 && month < 9) return null;
+  return button(`🌅 ${reportYear()}년 신년 운세 보기`, openNewYear, "btn big newyear-link");
+}
 
 const gradeOf = (score: number) => (({ good: "good", mid: "neutral", care: "caution" } as const)[bandOf(score)]);
 
@@ -176,7 +192,7 @@ export async function renderToday(): Promise<HTMLElement[]> {
     title: `${profile.name}님의 오늘`, date: dateText, score: t.advanced.score, level: t.advanced.level,
     line: overall.summary, advice: overall.advice,
   });
-  const hello = () => void share(`${profile.name}이(가) 오늘도 잘 지내고 있어요. 😊\n${dateText} 오늘의 운세: ${t.advanced.level}`);
+  const hello = () => void share(`${subject(profile.name)} 오늘도 잘 지내고 있어요. 😊\n${dateText} 오늘의 운세: ${t.advanced.level}`);
   const weather = weatherOf(t.advanced.score);
   backdrop(weather);
   const big = state.textSize === "xlarge";
@@ -205,7 +221,8 @@ export async function renderToday(): Promise<HTMLElement[]> {
     save();
     dispatchEvent(new Event("redraw"));
   }, "btn big"));
-  jumps(profile.name, t.advanced.score, [
+  // 그사이 다른 사람으로 바꿨다면 위쪽 바로가기를 덮어쓰지 않는다.
+  if (activeProfile()?.id === profile.id) jumps(profile.name, t.advanced.score, [
     ["요약", head], ["할 일", good], ["이번 주", week], ["영역", brief ?? areas[0]],
     ...(diary ? [["기록", diary] as [string, HTMLElement]] : []),
   ]);
@@ -221,6 +238,7 @@ export async function renderToday(): Promise<HTMLElement[]> {
   return [
     head,
     familyPicker(),
+    newYearLink(),
     // 아주 큰 글자에서는 읽어 주기 버튼을 위에 둔다.
     big ? read : null,
     big ? five : null,

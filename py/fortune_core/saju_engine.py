@@ -114,6 +114,7 @@ def compute_saju(
     target_month: int | None = None,
     calendar: str = "solar",
     lunar_leap: bool = False,
+    traditional_hour: bool = False,
 ) -> dict[str, Any]:
     lunar, solar_terms = _bundled()
 
@@ -130,7 +131,9 @@ def compute_saju(
     except ValueError as e:
         raise ValueError(f"{year}년 {month}월에는 {day}일이 없습니다. 생년월일을 확인해 주세요.") from e
     # 시간을 모를 때의 정오는 자리만 채운 값이라 옛 표준시 보정을 하지 않는다.
-    standard_birth, time_correction = (birth, None) if hour_unknown else to_standard_time(birth)
+    # 옛 시각(자시~해시)으로 고른 경우는 시주를 직접 고른 것이므로 시계 보정을 하지 않는다.
+    # 보정하면 서머타임에 태어난 분의 시주가 한 칸 밀린다.
+    standard_birth, time_correction = (birth, None) if hour_unknown or traditional_hour else to_standard_time(birth)
 
     g = Gender.MALE if gender.lower() in ("m", "male", "남", "남성") else Gender.FEMALE
     city_name = resolve_city_name(city)

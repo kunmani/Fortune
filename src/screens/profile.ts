@@ -1,5 +1,5 @@
 import { chartFor } from "../chart";
-import { newId, save, state, type Profile } from "../store";
+import { localDate, newId, save, state, type Profile } from "../store";
 import { button, card, choices, field, h, select, toast } from "../ui";
 
 /** 옛 시각(12시) — 우리나라 시계로 30분 늦춘 구간의 가운데 시각을 계산에 쓴다. */
@@ -24,7 +24,7 @@ export function profileForm(existing: Profile | null, done: () => void): HTMLEle
     ? { ...existing }
     : { id: newId(), name: "", calendar: "solar", leap: false, year: 1960, month: 1, day: 1, hour: null, minute: 0, gender: "여", city: "서울" };
 
-  let timeMode = p.hour === null ? "unknown" : p.minute === 0 && p.hour % 2 === 0 ? String(p.hour) : "exact";
+  let timeMode = p.hour === null ? "unknown" : p.sijin !== false && p.minute === 0 && p.hour % 2 === 0 ? String(p.hour) : "exact";
   const pad = (n: number) => String(n).padStart(2, "0");
   const exact = h("input", { type: "time", value: p.hour === null ? "12:00" : `${pad(p.hour)}:${pad(p.minute)}` });
   const exactField = field("태어난 시각", exact);
@@ -45,10 +45,13 @@ export function profileForm(existing: Profile | null, done: () => void): HTMLEle
       [p.hour, p.minute] = exact.value.split(":").map(Number);
     } else [p.hour, p.minute] = [Number(timeMode), 0];
 
+    p.sijin = timeMode !== "unknown" && timeMode !== "exact";
+
     submit.disabled = true;
     submit.textContent = "계산하는 중… (처음에는 조금 걸려요)";
     try {
-      await chartFor(p); // 없는 날짜는 여기서 걸러진다.
+      const { input } = await chartFor(p); // 없는 날짜는 여기서 걸러진다.
+      if (input.solar.slice(0, 10) > localDate()) throw new Error("아직 오지 않은 날짜예요. 생일을 확인해 주세요.");
     } catch (error) {
       toast((error as Error).message);
       submit.disabled = false;

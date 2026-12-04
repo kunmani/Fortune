@@ -10,6 +10,8 @@ export type Profile = {
   /** null이면 태어난 시간 모름 */
   hour: number | null;
   minute: number;
+  /** 옛 시각(자시~해시)으로 골랐는지. 예전 기록에는 없다. */
+  sijin?: boolean;
   gender: "남" | "여";
   city: string;
 };

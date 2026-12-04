@@ -71,9 +71,14 @@ def _anniversaries(p: dict) -> list[dict]:
     today = date.fromisoformat(p["today"]) if p.get("today") else date.today()
     rows = []
     for item in p["items"]:
-        found = _next_solar(item, today)
-        if found:
+        since = today
+        # count가 있으면 앞으로 여러 번의 날짜를 낸다 (달력 파일용).
+        for _ in range(p.get("count", 1)):
+            found = _next_solar(item, since)
+            if not found:
+                break
             rows.append({**item, "next": found.isoformat(), "dday": (found - today).days})
+            since = found + timedelta(days=1)
     return sorted(rows, key=lambda r: r["dday"])
 
 

@@ -25,6 +25,8 @@ const app = document.getElementById("app")!;
 const tabs = document.getElementById("tabs")!;
 let turn = 0;
 let started = false;
+/** 설정에서 「처음 화면 보기」를 누른 상태 */
+let revisit = false;
 let shownDate = localDate();
 
 const route = (): Route => {
@@ -43,13 +45,17 @@ async function show(): Promise<void> {
   mini.classList.remove("show");
 
   // 시작 화면은 처음이거나, 켜 둔 설정에서 그날 처음 열 때만 보여준다.
-  if (!started && (!activeProfile() || (state.showStart && state.startSeen !== shownDate))) {
+  if (revisit || (!started && (!activeProfile() || (state.showStart && state.startSeen !== shownDate)))) {
     tabs.hidden = true;
     app.replaceChildren(landing(() => {
       started = true;
       state.startSeen = localDate();
       save();
-      void show();
+      // 설정에서 다시 본 처음 화면은 오늘 화면으로 이어진다.
+      if (revisit) {
+        revisit = false;
+        location.hash = "#today";
+      } else void show();
     }));
     onScroll();
     return;
@@ -89,7 +95,14 @@ async function show(): Promise<void> {
 }
 
 applyAppearance();
-addEventListener("hashchange", () => void show());
+addEventListener("hashchange", () => {
+  revisit = false;
+  void show();
+});
+addEventListener("show-landing", () => {
+  revisit = true;
+  void show();
+});
 addEventListener("redraw", () => void show());
 // 지운 사람이 마지막이었으면 hash가 같아도 첫 화면으로 간다.
 addEventListener("profiles-empty", () => void show());

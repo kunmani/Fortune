@@ -11,6 +11,12 @@ type Tab = "tarot" | "match" | "zodiac" | "newyear";
 let tab: Tab = "tarot";
 const MENU: [Tab, string, string][] = [["tarot", "🃏", "타로"], ["match", "💞", "궁합"], ["zodiac", "🐉", "띠·삼재"], ["newyear", "🌅", "신년 리포트"]];
 
+/** 다른 화면에서 신년 리포트로 바로 간다. */
+export function openNewYear(): void {
+  tab = "newyear";
+  location.hash = "#fun";
+}
+
 const actions = (text: () => string) =>
   h("div", { class: "actions" }, speakButton(text), shareButton(text));
 

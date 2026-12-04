@@ -14,7 +14,7 @@ const urls = ["./", ...files.map((p) => "./" + relative("dist", p).replaceAll("\
 
 writeFileSync("dist/sw.js", `const CACHE = "fortune-${hash.digest("hex").slice(0, 12)}";
 const URLS = ${JSON.stringify(urls)};
-self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(URLS)).then(() => self.skipWaiting())));
+self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(URLS.map((u) => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys()
   .then((keys) => Promise.all(keys.filter((k) => k.startsWith("fortune-") && k !== CACHE).map((k) => caches.delete(k))))
   .then(() => self.clients.claim())));

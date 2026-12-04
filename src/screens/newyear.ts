@@ -6,11 +6,12 @@ import { homeReading, softLevel } from "../text";
 import { card, h, shareButton, speakButton } from "../ui";
 import { advice, areaCards, scoreHero } from "./today";
 
+/** 가을부터는 다음 해를, 그 전에는 올해를 보여준다. */
+export const reportYear = (today = new Date()): number => today.getFullYear() + (today.getMonth() >= 9 ? 1 : 0);
+
 export async function newYearView(): Promise<HTMLElement[]> {
   const profile = activeProfile()!;
-  // 가을부터는 다음 해를, 그 전에는 올해를 보여준다.
-  const today = new Date();
-  const year = today.getFullYear() + (today.getMonth() >= 9 ? 1 : 0);
+  const year = reportYear();
   const chart = await chartFor(profile, year, 1);
   const y = chart.year_un;
   const months = y.months.map((m) => ({ ...m, reading: homeReading("overall", m.stem_shipsin.hangul, m.score, year + m.month) }));

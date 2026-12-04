@@ -1,3 +1,4 @@
+import { saveCalendar, type Occurrence } from "../calendar-file";
 import { chartFor, type DayRow } from "../chart";
 import { call } from "../engine";
 import { purposeFacts } from "../facts";
@@ -17,6 +18,8 @@ let picked = "";
 /** 견줘 볼 날짜 후보 (최대 3개) */
 let candidates: DayRow[] = [];
 let owner = "";
+/** 마지막으로 요청한 달력만 화면에 넣는다. */
+let latest = 0;
 
 const isGood = (grade: string) => grade === "good" || grade === "great";
 
@@ -93,8 +96,11 @@ async function monthCard(): Promise<HTMLElement> {
   showCompare();
 
   const redraw = async () => {
+    const mine = ++latest;
     try {
-      section.replaceWith(await monthCard());
+      const next = await monthCard();
+      // 앞선 요청이 이미 바꿔 놓았을 수 있어, 지금 화면에 있는 달력을 찾아 바꾼다.
+      if (mine === latest) document.querySelector(".card.month")?.replaceWith(next);
     } catch (error) {
       toast((error as Error).message);
     }
@@ -121,6 +127,7 @@ async function monthCard(): Promise<HTMLElement> {
       : "◎ 표시가 추천하는 날입니다. 날짜를 누르면 설명이 나옵니다."),
     detail,
     compare);
+  section.classList.add("month");
   return section;
 }
 
@@ -142,8 +149,19 @@ async function familyCard(open = false): Promise<HTMLElement> {
       void redraw();
     }, "btn link")));
 
+  const toPhone = async () => {
+    try {
+      saveCalendar(await call<Occurrence[]>("anniversaries", { items: state.anniversaries, today: localDate(), count: 10 }));
+      toast("달력 파일을 저장했습니다. 파일을 열어 달력에 추가하세요.");
+    } catch (error) {
+      toast((error as Error).message);
+    }
+  };
+
   const section: HTMLElement = card("가족 생신·제사",
     list.length ? h("ul", { class: "days" }, ...list) : h("p", {}, "음력 날짜를 한 번 넣어 두면 해마다 양력 날짜를 알려드립니다."),
+    list.length ? button("📅 휴대폰 달력에 넣기", () => void toPhone(), "btn big secondary") : null,
+    list.length ? h("p", { class: "note" }, "앞으로 10번의 날짜가 전날·당일 알림과 함께 들어갑니다. 여기서 지워도 휴대폰 달력에는 남습니다.") : null,
     h("details", { open },
       h("summary", {}, "＋ 날짜 추가"),
       field("이름", name),

@@ -51,6 +51,8 @@ function homely(chart: Chart): Chart {
 export const birthOf = (p: Profile) => ({
   year: p.year, month: p.month, day: p.day, hour: p.hour, minute: p.minute,
   gender: p.gender, city: p.city, calendar: p.calendar, lunar_leap: p.leap,
+  // 예전 기록은 입력 화면과 같은 기준(짝수 시 0분)으로 옛 시각인지 가린다.
+  traditional_hour: p.hour !== null && (p.sijin ?? (p.minute === 0 && p.hour % 2 === 0)),
 });
 
 const cache = new Map<string, Promise<Chart>>();

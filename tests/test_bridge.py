@@ -38,6 +38,15 @@ class BridgeTest(unittest.TestCase):
         self.assertTrue(r["ok"])
         self.assertEqual(r["data"]["input"]["solar"][:10], "1948-04-23")
 
+    def test_traditional_hour_ignores_summer_time(self):
+        for year in (1960, 1988, 1990):
+            for hour in range(0, 24, 2):
+                r = call("chart", year=year, month=6, day=15, hour=hour, minute=0, gender="여", traditional_hour=True)
+                self.assertEqual(r["data"]["pillars"]["hour"]["hangul"][1], extras.BRANCHES[hour // 2], (year, hour))
+        # 정확한 시각은 계속 서머타임을 되돌린다.
+        r = call("chart", year=1988, month=6, day=15, hour=8, minute=0, gender="여")
+        self.assertEqual(r["data"]["input"]["time_correction"]["minutes"], -60)
+
     def test_chart_bad_date_gives_message(self):
         r = call("chart", year=1950, month=2, day=30, hour=1, minute=0, gender="남")
         self.assertFalse(r["ok"])
@@ -57,6 +66,11 @@ class BridgeTest(unittest.TestCase):
         rows = call("anniversaries", items=items, today="2026-12-04")["data"]
         self.assertEqual([(r["title"], r["next"]) for r in rows], [("성탄절", "2026-12-25"), ("설날", "2027-02-07")])
         self.assertEqual(rows[0]["dday"], 21)
+
+    def test_anniversaries_repeat_for_calendar_file(self):
+        items = [{"title": "설날", "month": 1, "day": 1, "calendar": "lunar"}]
+        rows = call("anniversaries", items=items, today="2026-12-04", count=3)["data"]
+        self.assertEqual([r["next"] for r in rows], ["2027-02-07", "2028-01-27", "2029-02-13"])
 
     def test_match_is_symmetric_and_bounded(self):
         a = dict(year=1948, month=3, day=15, hour=8, minute=0, gender="여", city="부산")

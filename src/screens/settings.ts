@@ -2,7 +2,8 @@ import { backdrop } from "../backdrop";
 import { exportBackup, importBackup } from "../backup";
 import { withIcon } from "../icons";
 import { kakaoApp } from "../kakao";
-import { shareApp } from "../share";
+import { installBox } from "../install";
+import { shareApp, smsApp } from "../share";
 import { activeProfile, save, state } from "../store";
 import { button, card, choices, h, speakButton, toast } from "../ui";
 import { profileForm } from "./profile";
@@ -26,6 +27,7 @@ function backupCard(done: () => void): HTMLElement {
     } catch (error) {
       toast((error as Error).message);
     }
+    file.value = ""; // 같은 파일을 다시 골라도 반응하게 한다.
   };
   return card("백업·옮기기",
     h("p", {}, "휴대폰을 바꾸기 전에 저장해 두세요. 파일에는 가족의 생년월일이 들어 있으니 조심해서 보관하세요."),
@@ -92,14 +94,20 @@ export async function renderSettings(): Promise<HTMLElement[]> {
               if (!confirm(`${p.name}님의 정보를 지울까요?`)) return;
               state.profiles = state.profiles.filter((x) => x.id !== p.id);
               delete state.diary[p.id];
-              state.activeId = state.profiles[0]?.id ?? null;
+              if (state.activeId === p.id) state.activeId = state.profiles[0]?.id ?? null;
               save();
               if (state.profiles.length) draw();
               else dispatchEvent(new Event("profiles-empty"));
             }, "btn secondary")))),
         button("＋ 가족 추가", () => edit(null), "btn big")),
       backupCard(draw),
-      card("앱 알려주기", kakaoApp(), withIcon(button("앱 공유", () => void shareApp(), "btn big"), "share")));
+      card("앱 알려주기",
+        kakaoApp(),
+        withIcon(button("문자로 보내기", smsApp, "btn big"), "share"),
+        button("다른 방법으로 공유", () => void shareApp(), "btn big secondary")),
+      card("처음 화면·설치",
+        button("처음 화면 보기", () => dispatchEvent(new Event("show-landing")), "btn big secondary"),
+        installBox()));
   };
   const edit = (id: string | null) => {
     root.replaceChildren(

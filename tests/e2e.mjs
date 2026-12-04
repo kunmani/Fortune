@@ -1,5 +1,5 @@
 // 빌드 결과(dist)를 휴대폰 크기의 Edge에서 처음 사용 → 화면 5개 → 오프라인까지 확인. 먼저 npm run build.
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { chromium, devices } from "playwright";
 import { preview } from "vite";
 
@@ -109,8 +109,19 @@ try {
   await page.getByLabel("이름", { exact: true }).fill("아버님 제사");
   await page.getByRole("button", { name: "저장", exact: true }).click();
   await must("2027-02-07");
+  const [ics] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: /휴대폰 달력에 넣기/ }).click()]);
+  await ics.saveAs(`${shots}/days.ics`);
+  const events = readFileSync(`${shots}/days.ics`, "utf8").split("BEGIN:VEVENT").length - 1;
+  if (events !== 10) errors.push(`달력 파일 일정 수 ${events}`);
+  await tab("오늘");
+  const newYear = page.getByRole("button", { name: /신년 운세 보기/ });
+  if (await newYear.count()) {
+    await newYear.click();
+    await must("달마다 자세히");
+  }
 
   await tab("재미");
+  await page.getByRole("button", { name: "타로", exact: true }).click();
   await page.getByRole("button", { name: "카드 뽑기" }).click();
   await must("카드의 말");
   await shot("5-tarot");
@@ -158,6 +169,12 @@ try {
   await must("가족 2명, 날짜 1개를 가져왔습니다.");
   await page.locator('input[type="file"]').setInputFiles({ name: "x.json", mimeType: "application/json", buffer: Buffer.from('{"app":"x"}') });
   await must("백업 파일이 아닙니다");
+
+  await tab("설정");
+  await page.getByRole("button", { name: "처음 화면 보기" }).click();
+  await page.locator(".landing").getByRole("button", { name: "문자로 보내기" }).waitFor();
+  await page.getByRole("button", { name: "시작하기" }).click();
+  await page.locator(".sky").waitFor();
 
   await tab("설정");
   await page.getByRole("button", { name: "아주 크게" }).click();
