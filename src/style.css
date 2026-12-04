@@ -1,10 +1,10 @@
 /* 디자인 토큰 — 산과 호수 위의 짙은 유리, 선택은 맑은 흰색 */
 :root {
-  --bg: #0b1428; --card: rgb(10 18 36 / 0.64); --text: #fff; --sub: #cbd7f1; --line: #ffffff2e; --soft: #ffffff1c;
-  --brand: #a8d8ff; --sel: #fff; --sel-text: #14213d; --solid: #0e1830; --gold: #f3c969;
+  --bg: #0b1428; --card: rgb(10 18 36 / 0.64); --text: #fff; --sub: rgb(255 255 255 / 0.84); --line: #ffffff2e; --soft: #ffffff1c;
+  --brand: #a8d8ff; --sel: #3a5da8; --sel-text: #fff; --solid: #0e1830; --gold: #f3c969;
   --good: #8ff0bd; --neutral: #ffe08a; --caution: #ffc7a0; --good-bg: #1f9d63e6;
   --shadow: none; --hero: rgb(10 18 36 / 0.64);
-  --radius: 1.35rem; font-size: 18px; color-scheme: dark;
+  --radius: 1.35rem; font-size: 18px; color-scheme: only dark;
 }
 :root[data-size="large"] { font-size: 20px; }
 :root[data-size="xlarge"] { font-size: 24px; }
@@ -94,14 +94,14 @@ summary { cursor: pointer; font-weight: 700; padding-top: 0.5rem; }
 .bars small { white-space: nowrap; letter-spacing: -0.05em; font-size: min(0.85rem, 3.6vw); font-weight: 700; }
 .bars .track { display: flex; align-items: flex-end; height: 6rem; width: min(1.5rem, 80%); background: #ffffff30; border-radius: 99px; overflow: hidden; }
 .bars i { width: 100%; border-radius: 99px; background: var(--c); }
-.bars .current .track { outline: 2px solid #fff; }
+.bars .current .track { outline: 2px solid #c9a8ff; }
 .bars .current small { background: var(--sel); color: var(--sel-text); text-shadow: none; border-radius: 99px; padding: 0; min-width: 100%; }
 .elements { list-style: none; padding: 0; margin: 0.4rem 0 0.8rem; }
 .elements li { --tint: var(--brand); display: grid; grid-template-columns: 1.8rem 1fr 2.6rem; align-items: center; gap: 0.5rem; font-weight: 700; }
 .elements .track { height: 1rem; background: #ffffff30; border-radius: 99px; overflow: hidden; }
 .elements i { display: block; height: 100%; background: var(--tint); border-radius: 99px; }
-.elements .wood { --tint: #4fe39a; } .elements .fire { --tint: #ff7b66; } .elements .earth { --tint: #ffc94d; }
-.elements .metal { --tint: #e3e8f7; } .elements .water { --tint: #55b7ff; }
+.elements .wood { --tint: #4fe39a; } .elements .fire { --tint: #ff7b66; } .elements .earth { --tint: #f5cd62; }
+.elements .metal { --tint: #aab6d8; } .elements .water { --tint: #55b7ff; }
 
 .days { list-style: none; margin: 0; padding: 0; }
 .days li, .person { border-top: 1px solid var(--line); padding: 0.75rem 0; }
@@ -118,7 +118,7 @@ summary { cursor: pointer; font-weight: 700; padding-top: 0.5rem; }
 .cell small { color: var(--good); font-weight: 800; }
 .cell.good { background: var(--good-bg); border-color: #5fe3a1; font-weight: 800; }
 .cell.good small { color: #fff; }
-.cell.today { border: 2px dashed var(--brand); }
+.cell.today { border: 2px dashed #c9a8ff; }
 .cell[aria-current] { outline: 3px solid var(--brand); }
 .day-detail { background: var(--soft); border-radius: 1rem; padding: 0.85rem; }
 
@@ -289,7 +289,7 @@ details.card[open] > summary::after { content: "－" / ""; }
 [data-jump] { scroll-margin-top: 5.6rem; }
 
 /* 점수대 색 */
-.s5 { --c: #5fe3a1; } .s4 { --c: #69c3ff; } .s3 { --c: #ffd75e; } .s2 { --c: #ffa75c; } .s1 { --c: #ff8f9c; }
+.s5 { --c: #5fe3a1; } .s4 { --c: #69c3ff; } .s3 { --c: #f5cd62; } .s2 { --c: #ffa75c; } .s1 { --c: #ff8f9c; }
 .points, .fact em { font-style: normal; font-weight: 800; color: var(--c); }
 
 .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem; margin: 0.4rem 0; }
@@ -309,7 +309,7 @@ details.card[open] > summary::after { content: "－" / ""; }
 
 .spark { display: flex; align-items: flex-end; gap: 2px; height: 6rem; border-bottom: 1px solid var(--line); }
 .spark i { flex: 1; min-width: 0; background: var(--c); border-radius: 3px 3px 0 0; }
-.spark i.today { outline: 2px solid #fff; outline-offset: 0; }
+.spark i.today { outline: 2px solid #c9a8ff; outline-offset: 0; }
 .spark-axis { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--sub); margin-top: 0.2rem; }
 .spark-key { font-size: 0.75rem; color: var(--sub); margin: 0.2rem 0 0.6rem; }
 /* 고대비 모드에서도 막대 색이 지워지지 않게 한다. */
@@ -422,3 +422,19 @@ button.switch[aria-checked="true"]::after { transform: translateX(1.3rem); }
 .welcome h1 { margin: 0; font-size: min(1.8rem, 9vw); font-weight: 300; letter-spacing: 0.22em; padding-left: 0.22em; color: #f4e3b8; }
 .welcome h1::after { content: ""; display: block; width: 3.5rem; height: 1px; margin: 0.55rem auto 0; background: linear-gradient(90deg, transparent, #d9c190, transparent); }
 .welcome p { margin: 0.55rem 0 0; font-size: 0.9rem; color: #fff; }
+
+/*
+ * 휴대폰이 색을 자동으로 어둡게 바꿔도(다크 모드를 켜지 않아도 그런 기종이 있다) 보이도록,
+ * 색이 뜻을 가진 곳은 바탕색 대신 그라데이션 그림으로 칠하고, 선택은 흰 글씨를 쓴다.
+ */
+.spark i, .cols u, .meter i, .bars i { background-image: linear-gradient(var(--c), var(--c)); }
+.elements i { background-image: linear-gradient(var(--tint), var(--tint)); }
+.meter, .bars .track, .elements .track { background-image: linear-gradient(#ffffff30, #ffffff30); }
+.cell.good { background-image: linear-gradient(#1f9d63, #1f9d63); }
+.btn:not(.secondary, .ghost, .link, .gold, .kakao-btn, .newyear-link), .choice[aria-pressed="true"], .seg .choice[aria-pressed="true"], #mini button.on, .bars .current small {
+  background-image: linear-gradient(#4a72c4, #2f4f92); color: #fff; border: 1px solid #d9c190;
+}
+button.switch { background-image: linear-gradient(#5a6484, #5a6484); }
+button.switch[aria-checked="true"] { background-image: linear-gradient(#2fae74, #2fae74); }
+button.switch::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Crect width='40' height='40' fill='%23fff'/%3E%3C/svg%3E"); }
+.choices[aria-label="재미 메뉴"] .choice[aria-pressed="true"] .icon { color: #fff; }

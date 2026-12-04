@@ -2,7 +2,7 @@
  * 하루빛 로고 — 해·달·반짝임, 둥근 세 봉우리, 호수 물결.
  * 시작 화면용 큰 그림. 앱 아이콘(public/icon.svg)은 선을 줄인 단순형이다.
  */
-const GOLD = ["0 #f0c75e", ".28 #fff0b3", ".5 #f2c85a", ".74 #fff6cc", "1 #ecc055"]
+const GOLD = ["0 #e3ae2e", ".28 #f5cd62", ".5 #e3ae2e", ".74 #f5cd62", "1 #e3ae2e"]
   .map((s) => s.split(" ")).map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join("");
 // 능선은 물결 아래까지 그려 두고 물결선에서 잘라, 선 끝이 뜨거나 삐져나오지 않게 한다.
 const PEAKS: [string, string][] = [
