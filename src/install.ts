@@ -93,7 +93,7 @@ export function installBox(compact = false): HTMLElement | null {
     show(h("p", {}, "휴대폰에서 이 주소를 열어 설치해 주세요."), h("p", {}, appUrl()));
   };
   status.hidden = compact;
-  const main = compact ? tile("📲", "설치하기", "휴대폰에 설치하기", () => void press()) : button("📲 휴대폰에 설치하기", () => void press(), "btn big ghost");
+  const main = compact ? tile("phone", "설치하기", "휴대폰에 설치하기", () => void press()) : button("📲 휴대폰에 설치하기", () => void press(), "btn big ghost");
 
   refresh = () => {
     status.textContent = marked() ? "✅ 이미 설치했어요. 홈 화면의 하루빛을 눌러 여세요."

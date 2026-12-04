@@ -1,13 +1,13 @@
 /** 선 아이콘(lucide). 장식용이라 화면 낭독기에서는 숨기고, 항상 글자와 함께 쓴다. */
 import {
   BookOpen, CalendarDays, Cake, Coins, createElement, Heart, HeartPulse, House, Lightbulb,
-  Lock, Send, Settings, Sparkles, Sun, Users, Volume2, WalletCards, type IconNode,
+  Lock, Mail, MessageCircle, Send, Settings, Smartphone, Sparkles, Sun, Users, Volume2, WalletCards, type IconNode,
 } from "lucide";
 
 const ICONS = {
   today: Sun, reading: BookOpen, calendar: CalendarDays, tarot: WalletCards, settings: Settings,
   health: HeartPulse, money: Coins, family: House, love: Heart, friend: Users,
-  tip: Lightbulb, speak: Volume2, share: Send, spark: Sparkles, cake: Cake, lock: Lock,
+  tip: Lightbulb, speak: Volume2, share: Send, spark: Sparkles, cake: Cake, lock: Lock, mail: Mail, chat: MessageCircle, phone: Smartphone,
 } satisfies Record<string, IconNode>;
 
 export type IconName = keyof typeof ICONS;

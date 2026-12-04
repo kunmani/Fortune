@@ -74,5 +74,5 @@ export const kakaoApp = () => kakaoShare(appMessage, false);
 export function kakaoTile(): HTMLElement | null {
   if (!KEY) return null;
   load();
-  return tile("💬", "카카오톡", "카카오톡으로 보내기", () => send(appMessage()), "kakao-tile");
+  return tile("chat", "카카오톡", "카카오톡으로 보내기", () => send(appMessage()), "kakao-tile");
 }

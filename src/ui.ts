@@ -1,5 +1,5 @@
 /** 화면 조각 — 사용자 입력은 항상 글자(textContent)로만 넣는다. */
-import { withIcon } from "./icons";
+import { icon, withIcon, type IconName } from "./icons";
 import { share } from "./share";
 import { state } from "./store";
 
@@ -22,8 +22,8 @@ export const button = (label: string, onclick: () => void, cls = "btn") =>
   h("button", { type: "button", class: cls, onclick }, label);
 
 /** 시작 화면의 작은 버튼 — 동그란 그림 아래에 짧은 글자. name은 화면 낭독기가 읽는 전체 이름. */
-export function tile(picture: string, label: string, name: string, onclick: () => void, cls = ""): HTMLButtonElement {
-  const circle = h("span", { class: "tile-picture" }, picture);
+export function tile(picture: IconName, label: string, name: string, onclick: () => void, cls = ""): HTMLButtonElement {
+  const circle = h("span", { class: "tile-picture" }, icon(picture));
   circle.setAttribute("aria-hidden", "true");
   const b = h("button", { type: "button", class: `mini-tile ${cls}`, onclick }, circle, label);
   b.setAttribute("aria-label", name);
